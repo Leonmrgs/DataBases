@@ -1,3 +1,5 @@
 raw/
 parquet/
 eventlogs/*.log
+__pycache__/
+*.pyc
