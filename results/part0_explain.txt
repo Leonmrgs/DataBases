@@ -1,0 +1,277 @@
+
+===== json_infer | filter year>=2017: False =====
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan json  (1)
+
+
+(1) Scan json 
+Output [2]: [date#8, stars#11]
+Batched: false
+Location: InMemoryFileIndex [file:/home/leon/advdb/raw/yelp_academic_dataset_review.json]
+ReadSchema: struct<date:string,stars:double>
+
+(2) Project
+Output [2]: [stars#11, year(cast(cast(date#8 as timestamp) as date)) AS y#35]
+Input [2]: [date#8, stars#11]
+
+(3) HashAggregate
+Input [2]: [stars#11, y#35]
+Keys [1]: [y#35]
+Functions [1]: [partial_avg(stars#11)]
+Aggregate Attributes [2]: [sum#48, count#49L]
+Results [3]: [y#35, sum#50, count#51L]
+
+(4) Exchange
+Input [3]: [y#35, sum#50, count#51L]
+Arguments: hashpartitioning(y#35, 200), ENSURE_REQUIREMENTS, [plan_id=16]
+
+(5) HashAggregate
+Input [3]: [y#35, sum#50, count#51L]
+Keys [1]: [y#35]
+Functions [1]: [avg(stars#11)]
+Aggregate Attributes [1]: [avg(stars#11)#47]
+Results [2]: [y#35, avg(stars#11)#47 AS avg_stars#36]
+
+(6) AdaptiveSparkPlan
+Output [2]: [y#35, avg_stars#36]
+Arguments: isFinalPlan=false
+
+
+
+===== json_infer | filter year>=2017: True =====
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan json  (1)
+
+
+(1) Scan json 
+Output [2]: [date#8, stars#11]
+Batched: false
+Location: InMemoryFileIndex [file:/home/leon/advdb/raw/yelp_academic_dataset_review.json]
+PushedFilters: [IsNotNull(date)]
+ReadSchema: struct<date:string,stars:double>
+
+(2) Filter
+Input [2]: [date#8, stars#11]
+Condition : (isnotnull(date#8) AND (year(cast(cast(date#8 as timestamp) as date)) >= 2017))
+
+(3) Project
+Output [2]: [stars#11, year(cast(cast(date#8 as timestamp) as date)) AS y#52]
+Input [2]: [date#8, stars#11]
+
+(4) HashAggregate
+Input [2]: [stars#11, y#52]
+Keys [1]: [y#52]
+Functions [1]: [partial_avg(stars#11)]
+Aggregate Attributes [2]: [sum#65, count#66L]
+Results [3]: [y#52, sum#67, count#68L]
+
+(5) Exchange
+Input [3]: [y#52, sum#67, count#68L]
+Arguments: hashpartitioning(y#52, 200), ENSURE_REQUIREMENTS, [plan_id=33]
+
+(6) HashAggregate
+Input [3]: [y#52, sum#67, count#68L]
+Keys [1]: [y#52]
+Functions [1]: [avg(stars#11)]
+Aggregate Attributes [1]: [avg(stars#11)#64]
+Results [2]: [y#52, avg(stars#11)#64 AS avg_stars#53]
+
+(7) AdaptiveSparkPlan
+Output [2]: [y#52, avg_stars#53]
+Arguments: isFinalPlan=false
+
+
+
+===== json_schema | filter year>=2017: False =====
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan json  (1)
+
+
+(1) Scan json 
+Output [2]: [stars#18, date#23]
+Batched: false
+Location: InMemoryFileIndex [file:/home/leon/advdb/raw/yelp_academic_dataset_review.json]
+ReadSchema: struct<stars:double,date:string>
+
+(2) Project
+Output [2]: [stars#18, year(cast(cast(date#23 as timestamp) as date)) AS y#70]
+Input [2]: [stars#18, date#23]
+
+(3) HashAggregate
+Input [2]: [stars#18, y#70]
+Keys [1]: [y#70]
+Functions [1]: [partial_avg(stars#18)]
+Aggregate Attributes [2]: [sum#83, count#84L]
+Results [3]: [y#70, sum#85, count#86L]
+
+(4) Exchange
+Input [3]: [y#70, sum#85, count#86L]
+Arguments: hashpartitioning(y#70, 200), ENSURE_REQUIREMENTS, [plan_id=48]
+
+(5) HashAggregate
+Input [3]: [y#70, sum#85, count#86L]
+Keys [1]: [y#70]
+Functions [1]: [avg(stars#18)]
+Aggregate Attributes [1]: [avg(stars#18)#82]
+Results [2]: [y#70, avg(stars#18)#82 AS avg_stars#71]
+
+(6) AdaptiveSparkPlan
+Output [2]: [y#70, avg_stars#71]
+Arguments: isFinalPlan=false
+
+
+
+===== json_schema | filter year>=2017: True =====
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan json  (1)
+
+
+(1) Scan json 
+Output [2]: [stars#18, date#23]
+Batched: false
+Location: InMemoryFileIndex [file:/home/leon/advdb/raw/yelp_academic_dataset_review.json]
+PushedFilters: [IsNotNull(date)]
+ReadSchema: struct<stars:double,date:string>
+
+(2) Filter
+Input [2]: [stars#18, date#23]
+Condition : (isnotnull(date#23) AND (year(cast(cast(date#23 as timestamp) as date)) >= 2017))
+
+(3) Project
+Output [2]: [stars#18, year(cast(cast(date#23 as timestamp) as date)) AS y#87]
+Input [2]: [stars#18, date#23]
+
+(4) HashAggregate
+Input [2]: [stars#18, y#87]
+Keys [1]: [y#87]
+Functions [1]: [partial_avg(stars#18)]
+Aggregate Attributes [2]: [sum#100, count#101L]
+Results [3]: [y#87, sum#102, count#103L]
+
+(5) Exchange
+Input [3]: [y#87, sum#102, count#103L]
+Arguments: hashpartitioning(y#87, 200), ENSURE_REQUIREMENTS, [plan_id=65]
+
+(6) HashAggregate
+Input [3]: [y#87, sum#102, count#103L]
+Keys [1]: [y#87]
+Functions [1]: [avg(stars#18)]
+Aggregate Attributes [1]: [avg(stars#18)#99]
+Results [2]: [y#87, avg(stars#18)#99 AS avg_stars#88]
+
+(7) AdaptiveSparkPlan
+Output [2]: [y#87, avg_stars#88]
+Arguments: isFinalPlan=false
+
+
+
+===== parquet | filter year>=2017: False =====
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [stars#27, year#33]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+ReadSchema: struct<stars:double>
+
+(2) Project
+Output [2]: [stars#27, year#33 AS y#105]
+Input [2]: [stars#27, year#33]
+
+(3) HashAggregate
+Input [2]: [stars#27, y#105]
+Keys [1]: [y#105]
+Functions [1]: [partial_avg(stars#27)]
+Aggregate Attributes [2]: [sum#119, count#120L]
+Results [3]: [y#105, sum#121, count#122L]
+
+(4) Exchange
+Input [3]: [y#105, sum#121, count#122L]
+Arguments: hashpartitioning(y#105, 200), ENSURE_REQUIREMENTS, [plan_id=80]
+
+(5) HashAggregate
+Input [3]: [y#105, sum#121, count#122L]
+Keys [1]: [y#105]
+Functions [1]: [avg(stars#27)]
+Aggregate Attributes [1]: [avg(stars#27)#118]
+Results [2]: [y#105, avg(stars#27)#118 AS avg_stars#106]
+
+(6) AdaptiveSparkPlan
+Output [2]: [y#105, avg_stars#106]
+Arguments: isFinalPlan=false
+
+
+
+===== parquet | filter year>=2017: True =====
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [stars#27, year#33]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#33), (year#33 >= 2017)]
+ReadSchema: struct<stars:double>
+
+(2) Project
+Output [2]: [stars#27, year#33 AS y#123]
+Input [2]: [stars#27, year#33]
+
+(3) HashAggregate
+Input [2]: [stars#27, y#123]
+Keys [1]: [y#123]
+Functions [1]: [partial_avg(stars#27)]
+Aggregate Attributes [2]: [sum#137, count#138L]
+Results [3]: [y#123, sum#139, count#140L]
+
+(4) Exchange
+Input [3]: [y#123, sum#139, count#140L]
+Arguments: hashpartitioning(y#123, 200), ENSURE_REQUIREMENTS, [plan_id=95]
+
+(5) HashAggregate
+Input [3]: [y#123, sum#139, count#140L]
+Keys [1]: [y#123]
+Functions [1]: [avg(stars#27)]
+Aggregate Attributes [1]: [avg(stars#27)#136]
+Results [2]: [y#123, avg(stars#27)#136 AS avg_stars#124]
+
+(6) AdaptiveSparkPlan
+Output [2]: [y#123, avg_stars#124]
+Arguments: isFinalPlan=false
+
+

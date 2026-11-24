@@ -1,0 +1,10 @@
+nohup: ignoring input
+RESULT json_infer rep=1 seconds=31.04 rows=18
+RESULT json_schema rep=1 seconds=23.42 rows=18
+RESULT parquet rep=1 seconds=18.89 rows=18
+RESULT json_infer rep=2 seconds=30.73 rows=18
+RESULT json_schema rep=2 seconds=20.93 rows=18
+RESULT parquet rep=2 seconds=17.99 rows=18
+RESULT json_infer rep=3 seconds=29.55 rows=18
+RESULT json_schema rep=3 seconds=19.68 rows=18
+RESULT parquet rep=3 seconds=15.76 rows=18
