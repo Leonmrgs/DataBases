@@ -1,0 +1,5 @@
+TIMING variant=cross tag=p16 parts=16 aqe=on rep=0 seconds=35.65 rows=227 status=OK
+TIMING variant=cross tag=p16 parts=16 aqe=on rep=1 seconds=33.71 rows=227 status=OK
+TIMING variant=cross tag=p16 parts=16 aqe=on rep=2 seconds=35.22 rows=227 status=OK
+TIMING variant=cross tag=p16 parts=16 aqe=on rep=3 seconds=32.82 rows=227 status=OK
+CONTROL_DONE

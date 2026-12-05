@@ -1,0 +1,77 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/05 17:35:35 INFO SparkContext: Running Spark version 4.2.1
+26/12/05 17:35:35 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/05 17:35:35 INFO SparkContext: Java version 17.0.21.1+2-1-24.04.1-Ubuntu
+26/12/05 17:35:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/05 17:35:36 INFO ResourceUtils: ==============================================================
+26/12/05 17:35:36 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/05 17:35:36 INFO ResourceUtils: ==============================================================
+26/12/05 17:35:36 INFO SparkContext: Submitted application: q4_explore
+26/12/05 17:35:36 INFO SecurityManager: Changing view acls to: leon
+26/12/05 17:35:36 INFO SecurityManager: Changing modify acls to: leon
+26/12/05 17:35:36 INFO SecurityManager: Changing view acls groups to: leon
+26/12/05 17:35:36 INFO SecurityManager: Changing modify acls groups to: leon
+26/12/05 17:35:36 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: leon groups with view permissions: EMPTY; users with modify permissions: leon; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/05 17:35:36 INFO Utils: Successfully started service 'sparkDriver' on port 40000.
+26/12/05 17:35:36 INFO SparkEnv: Registering MapOutputTracker
+26/12/05 17:35:36 INFO SparkEnv: Registering BlockManagerMaster
+26/12/05 17:35:36 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/05 17:35:36 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/05 17:35:36 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/05 17:35:36 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-316c5824-70b8-4a9f-b3cc-cc580583018f
+26/12/05 17:35:36 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/05 17:35:37 INFO JettyUtils: Start Jetty 192.168.2.25:4040 for SparkUI
+26/12/05 17:35:37 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/05 17:35:37 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 2048, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/05 17:35:37 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/05 17:35:37 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/05 17:35:37 INFO SecurityManager: Changing view acls to: leon
+26/12/05 17:35:37 INFO SecurityManager: Changing modify acls to: leon
+26/12/05 17:35:37 INFO SecurityManager: Changing view acls groups to: leon
+26/12/05 17:35:37 INFO SecurityManager: Changing modify acls groups to: leon
+26/12/05 17:35:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: leon groups with view permissions: EMPTY; users with modify permissions: leon; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://192.168.2.25:7077...
+26/12/05 17:35:37 INFO TransportClientFactory: Successfully created connection to /192.168.2.25:7077 after 29 ms (0 ms spent in bootstraps)
+26/12/05 17:35:37 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261205173537-0125
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205173537-0125/0 on worker-20261205161646-192.168.2.28-45030 (192.168.2.28:45030) with 1 core(s)
+26/12/05 17:35:37 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205173537-0125/0 on hostPort 192.168.2.28:45030 with 1 core(s), 2.0 GiB RAM
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205173537-0125/1 on worker-20261205161646-192.168.2.28-45030 (192.168.2.28:45030) with 1 core(s)
+26/12/05 17:35:37 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205173537-0125/1 on hostPort 192.168.2.28:45030 with 1 core(s), 2.0 GiB RAM
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205173537-0125/2 on worker-20261205130450-192.168.2.25-45699 (192.168.2.25:45699) with 1 core(s)
+26/12/05 17:35:37 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205173537-0125/2 on hostPort 192.168.2.25:45699 with 1 core(s), 2.0 GiB RAM
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205173537-0125/3 on worker-20261205130450-192.168.2.25-45699 (192.168.2.25:45699) with 1 core(s)
+26/12/05 17:35:37 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205173537-0125/3 on hostPort 192.168.2.25:45699 with 1 core(s), 2.0 GiB RAM
+26/12/05 17:35:37 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40010.
+26/12/05 17:35:37 INFO NettyBlockTransferService: Server created on 192.168.2.25:40010
+26/12/05 17:35:37 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205173537-0125/3 is now RUNNING
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205173537-0125/2 is now RUNNING
+26/12/05 17:35:37 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 17:35:37 INFO BlockManagerMasterEndpoint: Registering block manager 192.168.2.25:40010 with 1048.8 MiB RAM, BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 17:35:37 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 17:35:37 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205173537-0125/0 is now RUNNING
+26/12/05 17:35:37 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205173537-0125/1 is now RUNNING
+26/12/05 17:35:38 INFO RollingEventLogFilesWriter: Logging events to file:/home/leon/spark-events/eventlog_v2_app-20261205173537-0125/events_1_app-20261205173537-0125.zstd
+26/12/05 17:35:38 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/05 17:35:51 ERROR TaskSchedulerImpl: Lost an executor 2 (already removed): Unable to create executor due to listen(..) failed with error(-98): Address already in use
+business schema: struct<business_id:string,name:string,address:string,city:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,review_count:bigint,is_open:bigint,attributes:string,categories:string,hours:string>
+business total: 150346
+PA businesses: 34039
+is_open values in PA (value, count): [(0, 7750), (1, 26289)]
+PA open: 26289
+PA open, categories contains 'Restaurants' (substring): 8069
+PA open, categories has the exact token 'Restaurants': 8069
+substring but not exact token (examples): []
+SELECTED SET n = 8069
+null counts (business_id, latitude, longitude, postal_code, stars): {'business_id': 0, 'latitude': 0, 'longitude': 0, 'postal_code': 0, 'stars': 0}
+distinct business_id: 8069
+postal_code length distribution: [(5, 8069)]
+postal_code not 5 digits (examples): []
+distinct postal codes: 226
+top 10 postal codes (code, count): [('19107', 323), ('19147', 260), ('19104', 247), ('19103', 240), ('19148', 181), ('19106', 139), ('19123', 130), ('19020', 119), ('19406', 116), ('19102', 105)]
+lat min/max, lon min/max: (39.7951245, 40.4497479, -75.79794, -74.7721307)
+restaurants outside a PA bounding box: 0
+coordinate pairs shared by more than one restaurant: 148 | restaurants involved: 354
+ESTIMATES: n*n = 65108761 | n*(n-1) = 65100692 | neighbours kept = 5*n = 40345

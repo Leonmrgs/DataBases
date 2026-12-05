@@ -1,0 +1,10 @@
+TIMING variant=cross tag=base parts=0 aqe=on rep=0 seconds=52.64 rows=227 status=OK
+TIMING variant=nn tag=base parts=0 aqe=on rep=0 seconds=71.12 rows=227 status=OK
+TIMING variant=cross tag=base parts=0 aqe=on rep=1 seconds=54.11 rows=227 status=OK
+TIMING variant=nn tag=base parts=0 aqe=on rep=1 seconds=69.54 rows=227 status=OK
+TIMING variant=cross tag=base parts=0 aqe=on rep=2 seconds=51.89 rows=227 status=OK
+TIMING variant=nn tag=base parts=0 aqe=on rep=2 seconds=72.78 rows=227 status=OK
+TIMING variant=cross tag=base parts=0 aqe=on rep=3 seconds=53.09 rows=227 status=OK
+TIMING variant=nn tag=base parts=0 aqe=on rep=3 seconds=73.22 rows=227 status=OK
+TIMING variant=nn_plain tag=base parts=0 aqe=on rep=1 seconds=63.06 rows=227 status=OK
+ALL_DONE

@@ -1,0 +1,19 @@
+business schema: struct<business_id:string,name:string,address:string,city:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,review_count:bigint,is_open:bigint,attributes:string,categories:string,hours:string>
+business total: 150346
+PA businesses: 34039
+is_open values in PA (value, count): [(0, 7750), (1, 26289)]
+PA open: 26289
+PA open, categories contains 'Restaurants' (substring): 8069
+PA open, categories has the exact token 'Restaurants': 8069
+substring but not exact token (examples): []
+SELECTED SET n = 8069
+null counts (business_id, latitude, longitude, postal_code, stars): {'business_id': 0, 'latitude': 0, 'longitude': 0, 'postal_code': 0, 'stars': 0}
+distinct business_id: 8069
+postal_code length distribution: [(5, 8069)]
+postal_code not 5 digits (examples): []
+distinct postal codes: 226
+top 10 postal codes (code, count): [('19107', 323), ('19147', 260), ('19104', 247), ('19103', 240), ('19148', 181), ('19106', 139), ('19123', 130), ('19020', 119), ('19406', 116), ('19102', 105)]
+lat min/max, lon min/max: (39.7951245, 40.4497479, -75.79794, -74.7721307)
+restaurants outside a PA bounding box: 0
+coordinate pairs shared by more than one restaurant: 148 | restaurants involved: 354
+ESTIMATES: n*n = 65108761 | n*(n-1) = 65100692 | neighbours kept = 5*n = 40345
