@@ -1,0 +1,26 @@
+nohup: ignoring input
+    [workers alive: 2 @ 16:48:08]
+=== q3 api=df strategy=broadcast aqe=on rep=1 16:48:08 ===
+TIMING api=df strategy=broadcast aqe=on rep=1 seconds=29.46 rows=19 status=OK
+    [workers alive: 2 @ 16:49:06]
+    [workers alive: 2 @ 16:49:06]
+=== q3 api=df strategy=broadcast aqe=off rep=1 16:49:06 ===
+TIMING api=df strategy=broadcast aqe=off rep=1 seconds=34.67 rows=19 status=OK
+    [workers alive: 2 @ 16:50:08]
+    [workers alive: 2 @ 16:50:08]
+=== q3 api=df strategy=broadcast aqe=on rep=2 16:50:08 ===
+TIMING api=df strategy=broadcast aqe=on rep=2 seconds=31.34 rows=19 status=OK
+    [workers alive: 2 @ 16:51:05]
+    [workers alive: 2 @ 16:51:05]
+=== q3 api=df strategy=broadcast aqe=off rep=2 16:51:05 ===
+TIMING api=df strategy=broadcast aqe=off rep=2 seconds=33.58 rows=19 status=OK
+    [workers alive: 2 @ 16:52:05]
+    [workers alive: 2 @ 16:52:05]
+=== q3 api=df strategy=broadcast aqe=on rep=3 16:52:05 ===
+TIMING api=df strategy=broadcast aqe=on rep=3 seconds=31.21 rows=19 status=OK
+    [workers alive: 2 @ 16:53:02]
+    [workers alive: 2 @ 16:53:02]
+=== q3 api=df strategy=broadcast aqe=off rep=3 16:53:02 ===
+TIMING api=df strategy=broadcast aqe=off rep=3 seconds=34.47 rows=19 status=OK
+    [workers alive: 2 @ 16:54:02]
+ALL_DONE

@@ -1,0 +1,15 @@
+df,default,on,1,28.06,19,OK
+sql,default,on,1,31.10,19,OK
+df,default,on,2,28.77,19,OK
+sql,default,on,2,27.75,19,OK
+df,default,on,3,29.19,19,OK
+sql,default,on,3,27.05,19,OK
+df,broadcast,on,1,25.06,19,OK
+df,merge,on,1,27.87,19,OK
+df,shuffle_hash,on,1,24.26,19,OK
+df,broadcast,on,2,29.44,19,OK
+df,merge,on,2,30.35,19,OK
+df,shuffle_hash,on,2,26.40,19,OK
+df,broadcast,on,3,26.55,19,OK
+df,merge,on,3,28.11,19,OK
+df,shuffle_hash,on,3,24.87,19,OK

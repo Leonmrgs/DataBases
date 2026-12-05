@@ -1,0 +1,66 @@
+nohup: ignoring input
+    [workers alive: 2 @ 16:27:27]
+=== q3 api=df strategy=default rep=0 16:27:27 ===
+TIMING api=df strategy=default aqe=on rep=0 seconds=41.56 rows=19 status=OK
+    [workers alive: 2 @ 16:28:36]
+    [workers alive: 2 @ 16:28:36]
+=== q3 api=df strategy=default rep=1 16:28:36 ===
+TIMING api=df strategy=default aqe=on rep=1 seconds=40.00 rows=19 status=OK
+    [workers alive: 2 @ 16:29:43]
+    [workers alive: 2 @ 16:29:43]
+=== q3 api=sql strategy=default rep=1 16:29:43 ===
+TIMING api=sql strategy=default aqe=on rep=1 seconds=38.59 rows=19 status=OK
+    [workers alive: 2 @ 16:30:47]
+    [workers alive: 2 @ 16:30:47]
+=== q3 api=df strategy=broadcast rep=1 16:30:47 ===
+TIMING api=df strategy=broadcast aqe=on rep=1 seconds=32.87 rows=19 status=OK
+    [workers alive: 2 @ 16:31:46]
+    [workers alive: 2 @ 16:31:46]
+=== q3 api=df strategy=merge rep=1 16:31:46 ===
+TIMING api=df strategy=merge aqe=on rep=1 seconds=38.92 rows=19 status=OK
+    [workers alive: 2 @ 16:32:51]
+    [workers alive: 2 @ 16:32:51]
+=== q3 api=df strategy=shuffle_hash rep=1 16:32:51 ===
+TIMING api=df strategy=shuffle_hash aqe=on rep=1 seconds=38.49 rows=19 status=OK
+    [workers alive: 2 @ 16:33:52]
+    [workers alive: 2 @ 16:33:52]
+=== q3 api=df strategy=default rep=2 16:33:52 ===
+TIMING api=df strategy=default aqe=on rep=2 seconds=38.98 rows=19 status=OK
+    [workers alive: 2 @ 16:34:57]
+    [workers alive: 2 @ 16:34:57]
+=== q3 api=sql strategy=default rep=2 16:34:57 ===
+TIMING api=sql strategy=default aqe=on rep=2 seconds=41.03 rows=19 status=OK
+    [workers alive: 2 @ 16:36:03]
+    [workers alive: 2 @ 16:36:03]
+=== q3 api=df strategy=broadcast rep=2 16:36:03 ===
+TIMING api=df strategy=broadcast aqe=on rep=2 seconds=29.94 rows=19 status=OK
+    [workers alive: 2 @ 16:36:59]
+    [workers alive: 2 @ 16:36:59]
+=== q3 api=df strategy=merge rep=2 16:36:59 ===
+TIMING api=df strategy=merge aqe=on rep=2 seconds=37.52 rows=19 status=OK
+    [workers alive: 2 @ 16:38:02]
+    [workers alive: 2 @ 16:38:02]
+=== q3 api=df strategy=shuffle_hash rep=2 16:38:02 ===
+TIMING api=df strategy=shuffle_hash aqe=on rep=2 seconds=38.66 rows=19 status=OK
+    [workers alive: 2 @ 16:39:06]
+    [workers alive: 2 @ 16:39:06]
+=== q3 api=df strategy=default rep=3 16:39:06 ===
+TIMING api=df strategy=default aqe=on rep=3 seconds=37.94 rows=19 status=OK
+    [workers alive: 2 @ 16:40:09]
+    [workers alive: 2 @ 16:40:09]
+=== q3 api=sql strategy=default rep=3 16:40:09 ===
+TIMING api=sql strategy=default aqe=on rep=3 seconds=41.37 rows=19 status=OK
+    [workers alive: 2 @ 16:41:12]
+    [workers alive: 2 @ 16:41:12]
+=== q3 api=df strategy=broadcast rep=3 16:41:12 ===
+TIMING api=df strategy=broadcast aqe=on rep=3 seconds=32.55 rows=19 status=OK
+    [workers alive: 2 @ 16:42:11]
+    [workers alive: 2 @ 16:42:11]
+=== q3 api=df strategy=merge rep=3 16:42:11 ===
+TIMING api=df strategy=merge aqe=on rep=3 seconds=38.49 rows=19 status=OK
+    [workers alive: 2 @ 16:43:15]
+    [workers alive: 2 @ 16:43:15]
+=== q3 api=df strategy=shuffle_hash rep=3 16:43:15 ===
+TIMING api=df strategy=shuffle_hash aqe=on rep=3 seconds=37.16 rows=19 status=OK
+    [workers alive: 2 @ 16:44:17]
+ALL_DONE

@@ -1,0 +1,14 @@
+nohup: ignoring input
+=== q2 api=df rep=1 14:48:55 ===
+TIMING api=df rep=1 seconds=14.90 rows=42
+=== q2 api=sql rep=1 14:49:40 ===
+TIMING api=sql rep=1 seconds=14.54 rows=42
+=== q2 api=df rep=2 14:50:20 ===
+TIMING api=df rep=2 seconds=16.02 rows=42
+=== q2 api=sql rep=2 14:51:04 ===
+TIMING api=sql rep=2 seconds=15.27 rows=42
+=== q2 api=df rep=3 14:51:44 ===
+TIMING api=df rep=3 seconds=15.16 rows=42
+=== q2 api=sql rep=3 14:52:26 ===
+TIMING api=sql rep=3 seconds=15.10 rows=42
+ALL_DONE

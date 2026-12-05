@@ -1,0 +1,664 @@
+===== BEFORE execution =====
+== Physical Plan ==
+AdaptiveSparkPlan (40)
++- Sort (39)
+   +- Exchange (38)
+      +- Project (37)
+         +- SortMergeJoin FullOuter (36)
+            :- Sort (22)
+            :  +- HashAggregate (21)
+            :     +- Exchange (20)
+            :        +- HashAggregate (19)
+            :           +- Project (18)
+            :              +- BroadcastHashJoin Inner BuildRight (17)
+            :                 :- Project (12)
+            :                 :  +- SortMergeJoin Inner (11)
+            :                 :     :- Sort (5)
+            :                 :     :  +- Exchange (4)
+            :                 :     :     +- Project (3)
+            :                 :     :        +- Filter (2)
+            :                 :     :           +- Scan parquet  (1)
+            :                 :     +- Sort (10)
+            :                 :        +- Exchange (9)
+            :                 :           +- Project (8)
+            :                 :              +- Filter (7)
+            :                 :                 +- Scan parquet  (6)
+            :                 +- BroadcastExchange (16)
+            :                    +- Project (15)
+            :                       +- Filter (14)
+            :                          +- Scan parquet  (13)
+            +- Sort (35)
+               +- HashAggregate (34)
+                  +- Exchange (33)
+                     +- HashAggregate (32)
+                        +- Project (31)
+                           +- SortMergeJoin LeftAnti (30)
+                              :- Sort (25)
+                              :  +- Exchange (24)
+                              :     +- Scan parquet  (23)
+                              +- Sort (29)
+                                 +- Exchange (28)
+                                    +- Project (27)
+                                       +- Scan parquet  (26)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#1, business_id#2, stars#3, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PushedFilters: [IsNotNull(user_id), IsNotNull(business_id)]
+ReadSchema: struct<user_id:string,business_id:string,stars:double>
+
+(2) Filter
+Input [4]: [user_id#1, business_id#2, stars#3, year#9]
+Condition : (isnotnull(user_id#1) AND isnotnull(business_id#2))
+
+(3) Project
+Output [4]: [user_id#1, business_id#2, stars#3 AS rs#58, year#9 AS ry#59]
+Input [4]: [user_id#1, business_id#2, stars#3, year#9]
+
+(4) Exchange
+Input [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=103]
+
+(5) Sort
+Input [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: [user_id#1 ASC NULLS FIRST], false, 0
+
+(6) Scan parquet 
+Output [3]: [user_id#10, yelping_since#12, elite#13]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/user]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(7) Filter
+Input [3]: [user_id#10, yelping_since#12, elite#13]
+Condition : isnotnull(user_id#10)
+
+(8) Project
+Output [3]: [user_id#10, year(cast(try_cast(yelping_since#12 as timestamp) as date)) AS signup_year#63, array_union(transform(filter(transform(split(elite#13, ,, -1), lambdafunction(trim(lambda t#65, None), lambda t#65, false)), lambdafunction(RLIKE(lambda t#67, ^[0-9]{4}$), lambda t#67, false)), lambdafunction(cast(lambda t#68 as int), lambda t#68, false)), CASE WHEN array_contains(transform(split(elite#13, ,, -1), lambdafunction(trim(lambda t#66, None), lambda t#66, false)), 20) THEN [2020] ELSE [] END) AS elite_years#64]
+Input [3]: [user_id#10, yelping_since#12, elite#13]
+
+(9) Exchange
+Input [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: hashpartitioning(user_id#10, 200), ENSURE_REQUIREMENTS, [plan_id=104]
+
+(10) Sort
+Input [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: [user_id#10 ASC NULLS FIRST], false, 0
+
+(11) SortMergeJoin
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#10]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [5]: [business_id#2, rs#58, ry#59, signup_year#63, elite_years#64]
+Input [7]: [user_id#1, business_id#2, rs#58, ry#59, user_id#10, signup_year#63, elite_years#64]
+
+(13) Scan parquet 
+Output [2]: [business_id#17, stars#25]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/business]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(14) Filter
+Input [2]: [business_id#17, stars#25]
+Condition : isnotnull(business_id#17)
+
+(15) Project
+Output [2]: [business_id#17, stars#25 AS bs#71]
+Input [2]: [business_id#17, stars#25]
+
+(16) BroadcastExchange
+Input [2]: [business_id#17, bs#71]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=110]
+
+(17) BroadcastHashJoin
+Left keys [1]: [business_id#2]
+Right keys [1]: [business_id#17]
+Join type: Inner
+Join condition: None
+
+(18) Project
+Output [5]: [rs#58, ry#59, signup_year#63, elite_years#64, bs#71]
+Input [7]: [business_id#2, rs#58, ry#59, signup_year#63, elite_years#64, business_id#17, bs#71]
+
+(19) HashAggregate
+Input [5]: [rs#58, ry#59, signup_year#63, elite_years#64, bs#71]
+Keys [1]: [signup_year#63]
+Functions [4]: [partial_count(1), partial_avg(rs#58), partial_avg((rs#58 - bs#71)), partial_avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)]
+Aggregate Attributes [7]: [count#110L, sum#111, count#112L, sum#113, count#114L, sum#115, count#116L]
+Results [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+
+(20) Exchange
+Input [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Arguments: hashpartitioning(signup_year#63, 200), ENSURE_REQUIREMENTS, [plan_id=115]
+
+(21) HashAggregate
+Input [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Keys [1]: [signup_year#63]
+Functions [4]: [count(1), avg(rs#58), avg((rs#58 - bs#71)), avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)]
+Aggregate Attributes [4]: [count(1)#88L, avg(rs#58)#89, avg((rs#58 - bs#71))#90, avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)#91]
+Results [5]: [signup_year#63, count(1)#88L AS n_reviews#41L, avg(rs#58)#89 AS avg_stars#42, avg((rs#58 - bs#71))#90 AS avg_strictness#43, (100.0 * avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)#91) AS pct_elite#44]
+
+(22) Sort
+Input [5]: [signup_year#63, n_reviews#41L, avg_stars#42, avg_strictness#43, pct_elite#44]
+Arguments: [signup_year#63 ASC NULLS FIRST], false, 0
+
+(23) Scan parquet 
+Output [2]: [user_id#81, yelping_since#83]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string>
+
+(24) Exchange
+Input [2]: [user_id#81, yelping_since#83]
+Arguments: hashpartitioning(user_id#81, 200), ENSURE_REQUIREMENTS, [plan_id=118]
+
+(25) Sort
+Input [2]: [user_id#81, yelping_since#83]
+Arguments: [user_id#81 ASC NULLS FIRST], false, 0
+
+(26) Scan parquet 
+Output [2]: [user_id#101, year#109]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+ReadSchema: struct<user_id:string>
+
+(27) Project
+Output [1]: [user_id#101]
+Input [2]: [user_id#101, year#109]
+
+(28) Exchange
+Input [1]: [user_id#101]
+Arguments: hashpartitioning(user_id#101, 200), ENSURE_REQUIREMENTS, [plan_id=119]
+
+(29) Sort
+Input [1]: [user_id#101]
+Arguments: [user_id#101 ASC NULLS FIRST], false, 0
+
+(30) SortMergeJoin
+Left keys [1]: [user_id#81]
+Right keys [1]: [user_id#101]
+Join type: LeftAnti
+Join condition: None
+
+(31) Project
+Output [1]: [year(cast(try_cast(yelping_since#83 as timestamp) as date)) AS signup_year#75]
+Input [2]: [user_id#81, yelping_since#83]
+
+(32) HashAggregate
+Input [1]: [signup_year#75]
+Keys [1]: [signup_year#75]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#124L]
+Results [2]: [signup_year#75, count#125L]
+
+(33) Exchange
+Input [2]: [signup_year#75, count#125L]
+Arguments: hashpartitioning(signup_year#75, 200), ENSURE_REQUIREMENTS, [plan_id=126]
+
+(34) HashAggregate
+Input [2]: [signup_year#75, count#125L]
+Keys [1]: [signup_year#75]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#92L]
+Results [2]: [signup_year#75, count(1)#92L AS users_without_reviews#46L]
+
+(35) Sort
+Input [2]: [signup_year#75, users_without_reviews#46L]
+Arguments: [signup_year#75 ASC NULLS FIRST], false, 0
+
+(36) SortMergeJoin
+Left keys [1]: [signup_year#63]
+Right keys [1]: [signup_year#75]
+Join type: FullOuter
+Join condition: None
+
+(37) Project
+Output [6]: [coalesce(signup_year#63, signup_year#75) AS signup_year#48, coalesce(n_reviews#41L, 0) AS n_reviews#49L, round(avg_stars#42, 4) AS avg_stars#50, round(avg_strictness#43, 4) AS avg_strictness#51, round(pct_elite#44, 2) AS pct_elite#52, coalesce(users_without_reviews#46L, 0) AS users_without_reviews#53L]
+Input [7]: [signup_year#63, n_reviews#41L, avg_stars#42, avg_strictness#43, pct_elite#44, signup_year#75, users_without_reviews#46L]
+
+(38) Exchange
+Input [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: rangepartitioning(signup_year#48 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=135]
+
+(39) Sort
+Input [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: [signup_year#48 ASC NULLS FIRST], true, 0
+
+(40) AdaptiveSparkPlan
+Output [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: isFinalPlan=false
+
+
+
+===== AFTER execution =====
+== Physical Plan ==
+AdaptiveSparkPlan (75)
++- == Final Plan ==
+   ResultQueryStage (38)
+   +- * Sort (37)
+      +- AQEShuffleRead (36), coalesced
+         +- ShuffleQueryStage (35), Statistics(sizeInBytes=1064.0 B, rowCount=19)
+            +- Exchange (34)
+               +- * Project (33)
+                  +- * Project (32)
+                     +- * HashAggregate (31)
+                        +- AQEShuffleRead (30), coalesced
+                           +- ShuffleQueryStage (29), Statistics(sizeInBytes=8.0 KiB, rowCount=114)
+                              +- Exchange (28)
+                                 +- * HashAggregate (27)
+                                    +- * Project (26)
+                                       +- * BroadcastHashJoin Inner BuildRight (25)
+                                          :- * Project (18)
+                                          :  +- * SortMergeJoin Inner (17)
+                                          :     :- * Sort (8)
+                                          :     :  +- AQEShuffleRead (7), coalesced
+                                          :     :     +- ShuffleQueryStage (6), Statistics(sizeInBytes=586.6 MiB, rowCount=6.99E+6)
+                                          :     :        +- Exchange (5)
+                                          :     :           +- * Project (4)
+                                          :     :              +- * Filter (3)
+                                          :     :                 +- * ColumnarToRow (2)
+                                          :     :                    +- Scan parquet  (1)
+                                          :     +- * Sort (16)
+                                          :        +- AQEShuffleRead (15), coalesced
+                                          :           +- ShuffleQueryStage (14), Statistics(sizeInBytes=123.5 MiB, rowCount=1.99E+6)
+                                          :              +- Exchange (13)
+                                          :                 +- Project (12)
+                                          :                    +- * Filter (11)
+                                          :                       +- * ColumnarToRow (10)
+                                          :                          +- Scan parquet  (9)
+                                          +- BroadcastQueryStage (24), Statistics(sizeInBytes=24.0 MiB, rowCount=1.50E+5)
+                                             +- BroadcastExchange (23)
+                                                +- * Project (22)
+                                                   +- * Filter (21)
+                                                      +- * ColumnarToRow (20)
+                                                         +- Scan parquet  (19)
++- == Initial Plan ==
+   Sort (74)
+   +- Exchange (73)
+      +- Project (72)
+         +- SortMergeJoin FullOuter (71)
+            :- Sort (57)
+            :  +- HashAggregate (56)
+            :     +- Exchange (55)
+            :        +- HashAggregate (54)
+            :           +- Project (53)
+            :              +- BroadcastHashJoin Inner BuildRight (52)
+            :                 :- Project (48)
+            :                 :  +- SortMergeJoin Inner (47)
+            :                 :     :- Sort (42)
+            :                 :     :  +- Exchange (41)
+            :                 :     :     +- Project (40)
+            :                 :     :        +- Filter (39)
+            :                 :     :           +- Scan parquet  (1)
+            :                 :     +- Sort (46)
+            :                 :        +- Exchange (45)
+            :                 :           +- Project (44)
+            :                 :              +- Filter (43)
+            :                 :                 +- Scan parquet  (9)
+            :                 +- BroadcastExchange (51)
+            :                    +- Project (50)
+            :                       +- Filter (49)
+            :                          +- Scan parquet  (19)
+            +- Sort (70)
+               +- HashAggregate (69)
+                  +- Exchange (68)
+                     +- HashAggregate (67)
+                        +- Project (66)
+                           +- SortMergeJoin LeftAnti (65)
+                              :- Sort (60)
+                              :  +- Exchange (59)
+                              :     +- Scan parquet  (58)
+                              +- Sort (64)
+                                 +- Exchange (63)
+                                    +- Project (62)
+                                       +- Scan parquet  (61)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#1, business_id#2, stars#3, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PushedFilters: [IsNotNull(user_id), IsNotNull(business_id)]
+ReadSchema: struct<user_id:string,business_id:string,stars:double>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [4]: [user_id#1, business_id#2, stars#3, year#9]
+
+(3) Filter [codegen id : 1]
+Input [4]: [user_id#1, business_id#2, stars#3, year#9]
+Condition : (isnotnull(user_id#1) AND isnotnull(business_id#2))
+
+(4) Project [codegen id : 1]
+Output [4]: [user_id#1, business_id#2, stars#3 AS rs#58, year#9 AS ry#59]
+Input [4]: [user_id#1, business_id#2, stars#3, year#9]
+
+(5) Exchange
+Input [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=216]
+
+(6) ShuffleQueryStage
+Output [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: 0
+
+(7) AQEShuffleRead
+Input [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: coalesced
+
+(8) Sort [codegen id : 9]
+Input [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: [user_id#1 ASC NULLS FIRST], false, 0
+
+(9) Scan parquet 
+Output [3]: [user_id#10, yelping_since#12, elite#13]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/user]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(10) ColumnarToRow [codegen id : 2]
+Input [3]: [user_id#10, yelping_since#12, elite#13]
+
+(11) Filter [codegen id : 2]
+Input [3]: [user_id#10, yelping_since#12, elite#13]
+Condition : isnotnull(user_id#10)
+
+(12) Project
+Output [3]: [user_id#10, year(cast(try_cast(yelping_since#12 as timestamp) as date)) AS signup_year#63, array_union(transform(filter(transform(split(elite#13, ,, -1), lambdafunction(trim(lambda t#65, None), lambda t#65, false)), lambdafunction(RLIKE(lambda t#67, ^[0-9]{4}$), lambda t#67, false)), lambdafunction(cast(lambda t#68 as int), lambda t#68, false)), CASE WHEN array_contains(transform(split(elite#13, ,, -1), lambdafunction(trim(lambda t#66, None), lambda t#66, false)), 20) THEN [2020] ELSE [] END) AS elite_years#64]
+Input [3]: [user_id#10, yelping_since#12, elite#13]
+
+(13) Exchange
+Input [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: hashpartitioning(user_id#10, 200), ENSURE_REQUIREMENTS, [plan_id=237]
+
+(14) ShuffleQueryStage
+Output [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: 1
+
+(15) AQEShuffleRead
+Input [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: coalesced
+
+(16) Sort [codegen id : 10]
+Input [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: [user_id#10 ASC NULLS FIRST], false, 0
+
+(17) SortMergeJoin [codegen id : 11]
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#10]
+Join type: Inner
+Join condition: None
+
+(18) Project [codegen id : 11]
+Output [5]: [business_id#2, rs#58, ry#59, signup_year#63, elite_years#64]
+Input [7]: [user_id#1, business_id#2, rs#58, ry#59, user_id#10, signup_year#63, elite_years#64]
+
+(19) Scan parquet 
+Output [2]: [business_id#17, stars#25]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/business]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(20) ColumnarToRow [codegen id : 3]
+Input [2]: [business_id#17, stars#25]
+
+(21) Filter [codegen id : 3]
+Input [2]: [business_id#17, stars#25]
+Condition : isnotnull(business_id#17)
+
+(22) Project [codegen id : 3]
+Output [2]: [business_id#17, stars#25 AS bs#71]
+Input [2]: [business_id#17, stars#25]
+
+(23) BroadcastExchange
+Input [2]: [business_id#17, bs#71]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=260]
+
+(24) BroadcastQueryStage
+Output [2]: [business_id#17, bs#71]
+Arguments: 2
+
+(25) BroadcastHashJoin [codegen id : 11]
+Left keys [1]: [business_id#2]
+Right keys [1]: [business_id#17]
+Join type: Inner
+Join condition: None
+
+(26) Project [codegen id : 11]
+Output [5]: [rs#58, ry#59, signup_year#63, elite_years#64, bs#71]
+Input [7]: [business_id#2, rs#58, ry#59, signup_year#63, elite_years#64, business_id#17, bs#71]
+
+(27) HashAggregate [codegen id : 11]
+Input [5]: [rs#58, ry#59, signup_year#63, elite_years#64, bs#71]
+Keys [1]: [signup_year#63]
+Functions [4]: [partial_count(1), partial_avg(rs#58), partial_avg((rs#58 - bs#71)), partial_avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)]
+Aggregate Attributes [7]: [count#110L, sum#111, count#112L, sum#113, count#114L, sum#115, count#116L]
+Results [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+
+(28) Exchange
+Input [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Arguments: hashpartitioning(signup_year#63, 200), ENSURE_REQUIREMENTS, [plan_id=773]
+
+(29) ShuffleQueryStage
+Output [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Arguments: 6
+
+(30) AQEShuffleRead
+Input [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Arguments: coalesced
+
+(31) HashAggregate [codegen id : 12]
+Input [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Keys [1]: [signup_year#63]
+Functions [4]: [count(1), avg(rs#58), avg((rs#58 - bs#71)), avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)]
+Aggregate Attributes [4]: [count(1)#88L, avg(rs#58)#89, avg((rs#58 - bs#71))#90, avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)#91]
+Results [5]: [signup_year#63, count(1)#88L AS n_reviews#41L, avg(rs#58)#89 AS avg_stars#42, avg((rs#58 - bs#71))#90 AS avg_strictness#43, (100.0 * avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)#91) AS pct_elite#44]
+
+(32) Project [codegen id : 12]
+Output [7]: [signup_year#63, n_reviews#41L, avg_stars#42, avg_strictness#43, pct_elite#44, cast(null as int) AS signup_year#75, cast(null as bigint) AS users_without_reviews#46L]
+Input [5]: [signup_year#63, n_reviews#41L, avg_stars#42, avg_strictness#43, pct_elite#44]
+
+(33) Project [codegen id : 12]
+Output [6]: [coalesce(signup_year#63, signup_year#75) AS signup_year#48, coalesce(n_reviews#41L, 0) AS n_reviews#49L, round(avg_stars#42, 4) AS avg_stars#50, round(avg_strictness#43, 4) AS avg_strictness#51, round(pct_elite#44, 2) AS pct_elite#52, coalesce(users_without_reviews#46L, 0) AS users_without_reviews#53L]
+Input [7]: [signup_year#63, n_reviews#41L, avg_stars#42, avg_strictness#43, pct_elite#44, signup_year#75, users_without_reviews#46L]
+
+(34) Exchange
+Input [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: rangepartitioning(signup_year#48 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=849]
+
+(35) ShuffleQueryStage
+Output [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: 7
+
+(36) AQEShuffleRead
+Input [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: coalesced
+
+(37) Sort [codegen id : 13]
+Input [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: [signup_year#48 ASC NULLS FIRST], true, 0
+
+(38) ResultQueryStage
+Output [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: 8
+
+(39) Filter
+Input [4]: [user_id#1, business_id#2, stars#3, year#9]
+Condition : (isnotnull(user_id#1) AND isnotnull(business_id#2))
+
+(40) Project
+Output [4]: [user_id#1, business_id#2, stars#3 AS rs#58, year#9 AS ry#59]
+Input [4]: [user_id#1, business_id#2, stars#3, year#9]
+
+(41) Exchange
+Input [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: hashpartitioning(user_id#1, 200), ENSURE_REQUIREMENTS, [plan_id=103]
+
+(42) Sort
+Input [4]: [user_id#1, business_id#2, rs#58, ry#59]
+Arguments: [user_id#1 ASC NULLS FIRST], false, 0
+
+(43) Filter
+Input [3]: [user_id#10, yelping_since#12, elite#13]
+Condition : isnotnull(user_id#10)
+
+(44) Project
+Output [3]: [user_id#10, year(cast(try_cast(yelping_since#12 as timestamp) as date)) AS signup_year#63, array_union(transform(filter(transform(split(elite#13, ,, -1), lambdafunction(trim(lambda t#65, None), lambda t#65, false)), lambdafunction(RLIKE(lambda t#67, ^[0-9]{4}$), lambda t#67, false)), lambdafunction(cast(lambda t#68 as int), lambda t#68, false)), CASE WHEN array_contains(transform(split(elite#13, ,, -1), lambdafunction(trim(lambda t#66, None), lambda t#66, false)), 20) THEN [2020] ELSE [] END) AS elite_years#64]
+Input [3]: [user_id#10, yelping_since#12, elite#13]
+
+(45) Exchange
+Input [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: hashpartitioning(user_id#10, 200), ENSURE_REQUIREMENTS, [plan_id=104]
+
+(46) Sort
+Input [3]: [user_id#10, signup_year#63, elite_years#64]
+Arguments: [user_id#10 ASC NULLS FIRST], false, 0
+
+(47) SortMergeJoin
+Left keys [1]: [user_id#1]
+Right keys [1]: [user_id#10]
+Join type: Inner
+Join condition: None
+
+(48) Project
+Output [5]: [business_id#2, rs#58, ry#59, signup_year#63, elite_years#64]
+Input [7]: [user_id#1, business_id#2, rs#58, ry#59, user_id#10, signup_year#63, elite_years#64]
+
+(49) Filter
+Input [2]: [business_id#17, stars#25]
+Condition : isnotnull(business_id#17)
+
+(50) Project
+Output [2]: [business_id#17, stars#25 AS bs#71]
+Input [2]: [business_id#17, stars#25]
+
+(51) BroadcastExchange
+Input [2]: [business_id#17, bs#71]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=110]
+
+(52) BroadcastHashJoin
+Left keys [1]: [business_id#2]
+Right keys [1]: [business_id#17]
+Join type: Inner
+Join condition: None
+
+(53) Project
+Output [5]: [rs#58, ry#59, signup_year#63, elite_years#64, bs#71]
+Input [7]: [business_id#2, rs#58, ry#59, signup_year#63, elite_years#64, business_id#17, bs#71]
+
+(54) HashAggregate
+Input [5]: [rs#58, ry#59, signup_year#63, elite_years#64, bs#71]
+Keys [1]: [signup_year#63]
+Functions [4]: [partial_count(1), partial_avg(rs#58), partial_avg((rs#58 - bs#71)), partial_avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)]
+Aggregate Attributes [7]: [count#110L, sum#111, count#112L, sum#113, count#114L, sum#115, count#116L]
+Results [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+
+(55) Exchange
+Input [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Arguments: hashpartitioning(signup_year#63, 200), ENSURE_REQUIREMENTS, [plan_id=115]
+
+(56) HashAggregate
+Input [8]: [signup_year#63, count#117L, sum#118, count#119L, sum#120, count#121L, sum#122, count#123L]
+Keys [1]: [signup_year#63]
+Functions [4]: [count(1), avg(rs#58), avg((rs#58 - bs#71)), avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)]
+Aggregate Attributes [4]: [count(1)#88L, avg(rs#58)#89, avg((rs#58 - bs#71))#90, avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)#91]
+Results [5]: [signup_year#63, count(1)#88L AS n_reviews#41L, avg(rs#58)#89 AS avg_stars#42, avg((rs#58 - bs#71))#90 AS avg_strictness#43, (100.0 * avg(CASE WHEN coalesce(array_contains(elite_years#64, ry#59), false) THEN 1.0 ELSE 0.0 END)#91) AS pct_elite#44]
+
+(57) Sort
+Input [5]: [signup_year#63, n_reviews#41L, avg_stars#42, avg_strictness#43, pct_elite#44]
+Arguments: [signup_year#63 ASC NULLS FIRST], false, 0
+
+(58) Scan parquet 
+Output [2]: [user_id#81, yelping_since#83]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string>
+
+(59) Exchange
+Input [2]: [user_id#81, yelping_since#83]
+Arguments: hashpartitioning(user_id#81, 200), ENSURE_REQUIREMENTS, [plan_id=118]
+
+(60) Sort
+Input [2]: [user_id#81, yelping_since#83]
+Arguments: [user_id#81 ASC NULLS FIRST], false, 0
+
+(61) Scan parquet 
+Output [2]: [user_id#101, year#109]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+ReadSchema: struct<user_id:string>
+
+(62) Project
+Output [1]: [user_id#101]
+Input [2]: [user_id#101, year#109]
+
+(63) Exchange
+Input [1]: [user_id#101]
+Arguments: hashpartitioning(user_id#101, 200), ENSURE_REQUIREMENTS, [plan_id=119]
+
+(64) Sort
+Input [1]: [user_id#101]
+Arguments: [user_id#101 ASC NULLS FIRST], false, 0
+
+(65) SortMergeJoin
+Left keys [1]: [user_id#81]
+Right keys [1]: [user_id#101]
+Join type: LeftAnti
+Join condition: None
+
+(66) Project
+Output [1]: [year(cast(try_cast(yelping_since#83 as timestamp) as date)) AS signup_year#75]
+Input [2]: [user_id#81, yelping_since#83]
+
+(67) HashAggregate
+Input [1]: [signup_year#75]
+Keys [1]: [signup_year#75]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#124L]
+Results [2]: [signup_year#75, count#125L]
+
+(68) Exchange
+Input [2]: [signup_year#75, count#125L]
+Arguments: hashpartitioning(signup_year#75, 200), ENSURE_REQUIREMENTS, [plan_id=126]
+
+(69) HashAggregate
+Input [2]: [signup_year#75, count#125L]
+Keys [1]: [signup_year#75]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#92L]
+Results [2]: [signup_year#75, count(1)#92L AS users_without_reviews#46L]
+
+(70) Sort
+Input [2]: [signup_year#75, users_without_reviews#46L]
+Arguments: [signup_year#75 ASC NULLS FIRST], false, 0
+
+(71) SortMergeJoin
+Left keys [1]: [signup_year#63]
+Right keys [1]: [signup_year#75]
+Join type: FullOuter
+Join condition: None
+
+(72) Project
+Output [6]: [coalesce(signup_year#63, signup_year#75) AS signup_year#48, coalesce(n_reviews#41L, 0) AS n_reviews#49L, round(avg_stars#42, 4) AS avg_stars#50, round(avg_strictness#43, 4) AS avg_strictness#51, round(pct_elite#44, 2) AS pct_elite#52, coalesce(users_without_reviews#46L, 0) AS users_without_reviews#53L]
+Input [7]: [signup_year#63, n_reviews#41L, avg_stars#42, avg_strictness#43, pct_elite#44, signup_year#75, users_without_reviews#46L]
+
+(73) Exchange
+Input [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: rangepartitioning(signup_year#48 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=135]
+
+(74) Sort
+Input [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: [signup_year#48 ASC NULLS FIRST], true, 0
+
+(75) AdaptiveSparkPlan
+Output [6]: [signup_year#48, n_reviews#49L, avg_stars#50, avg_strictness#51, pct_elite#52, users_without_reviews#53L]
+Arguments: isFinalPlan=true
+
+

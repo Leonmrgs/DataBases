@@ -3,3 +3,10 @@ parquet/
 eventlogs/*.log
 __pycache__/
 *.pyc
+parquet/
+data/
+__pycache__/
+*.pyc
+*.parquet
+raw/
+*:Zone.Identifier

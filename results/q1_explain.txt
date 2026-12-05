@@ -1,0 +1,501 @@
+===== DataFrame API, cache=False: (a) =====
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- Sort (10)
+   +- Exchange (9)
+      +- HashAggregate (8)
+         +- Exchange (7)
+            +- HashAggregate (6)
+               +- Project (5)
+                  +- Project (4)
+                     +- Project (3)
+                        +- Filter (2)
+                           +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [3]: [stars#3, useful#4L, length(text#7) AS len#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(4) Project
+Output [3]: [stars#3, useful#4L, CASE WHEN (len#11 < 250) THEN 1 WHEN (len#11 < 750) THEN 2 WHEN (len#11 < 2000) THEN 3 ELSE 4 END AS cat_id#12]
+Input [3]: [stars#3, useful#4L, len#11]
+
+(5) Project
+Output [4]: [stars#3, useful#4L, cat_id#12, CASE WHEN (cat_id#12 = 1) THEN Σύντομη WHEN (cat_id#12 = 2) THEN Μεσαία WHEN (cat_id#12 = 3) THEN Εκτενής ELSE Πολύ εκτενής END AS cat#13]
+Input [3]: [stars#3, useful#4L, cat_id#12]
+
+(6) HashAggregate
+Input [4]: [stars#3, useful#4L, cat_id#12, cat#13]
+Keys [2]: [cat_id#12, cat#13]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#37L, sum#38, count#39L, sum#40, count#41L]
+Results [7]: [cat_id#12, cat#13, count#42L, sum#43, count#44L, sum#45, count#46L]
+
+(7) Exchange
+Input [7]: [cat_id#12, cat#13, count#42L, sum#43, count#44L, sum#45, count#46L]
+Arguments: hashpartitioning(cat_id#12, cat#13, 200), ENSURE_REQUIREMENTS, [plan_id=27]
+
+(8) HashAggregate
+Input [7]: [cat_id#12, cat#13, count#42L, sum#43, count#44L, sum#45, count#46L]
+Keys [2]: [cat_id#12, cat#13]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#23L, avg(stars#3)#24, avg(useful#4L)#25]
+Results [5]: [cat_id#12, cat#13, count(1)#23L AS n#14L, round(avg(stars#3)#24, 4) AS avg_stars#15, round(avg(useful#4L)#25, 4) AS avg_useful#16]
+
+(9) Exchange
+Input [5]: [cat_id#12, cat#13, n#14L, avg_stars#15, avg_useful#16]
+Arguments: rangepartitioning(avg_useful#16 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=30]
+
+(10) Sort
+Input [5]: [cat_id#12, cat#13, n#14L, avg_stars#15, avg_useful#16]
+Arguments: [avg_useful#16 DESC NULLS LAST], true, 0
+
+(11) AdaptiveSparkPlan
+Output [5]: [cat_id#12, cat#13, n#14L, avg_stars#15, avg_useful#16]
+Arguments: isFinalPlan=false
+
+
+
+===== DataFrame API, cache=False: (b) =====
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- Sort (14)
+   +- Exchange (13)
+      +- Project (12)
+         +- Window (11)
+            +- Sort (10)
+               +- Exchange (9)
+                  +- HashAggregate (8)
+                     +- Exchange (7)
+                        +- HashAggregate (6)
+                           +- Project (5)
+                              +- Project (4)
+                                 +- Project (3)
+                                    +- Filter (2)
+                                       +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [2]: [year#9, length(text#7) AS len#11]
+Input [3]: [useful#4L, text#7, year#9]
+
+(4) Project
+Output [2]: [year#9, CASE WHEN (len#11 < 250) THEN 1 WHEN (len#11 < 750) THEN 2 WHEN (len#11 < 2000) THEN 3 ELSE 4 END AS cat_id#12]
+Input [2]: [year#9, len#11]
+
+(5) Project
+Output [3]: [year#9, cat_id#12, CASE WHEN (cat_id#12 = 1) THEN Σύντομη WHEN (cat_id#12 = 2) THEN Μεσαία WHEN (cat_id#12 = 3) THEN Εκτενής ELSE Πολύ εκτενής END AS cat#13]
+Input [2]: [year#9, cat_id#12]
+
+(6) HashAggregate
+Input [3]: [year#9, cat_id#12, cat#13]
+Keys [3]: [year#9, cat_id#12, cat#13]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#47L]
+Results [4]: [year#9, cat_id#12, cat#13, count#48L]
+
+(7) Exchange
+Input [4]: [year#9, cat_id#12, cat#13, count#48L]
+Arguments: hashpartitioning(year#9, cat_id#12, cat#13, 200), ENSURE_REQUIREMENTS, [plan_id=67]
+
+(8) HashAggregate
+Input [4]: [year#9, cat_id#12, cat#13, count#48L]
+Keys [3]: [year#9, cat_id#12, cat#13]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#33L]
+Results [4]: [year#9, cat_id#12, cat#13, count(1)#33L AS n#26L]
+
+(9) Exchange
+Input [4]: [year#9, cat_id#12, cat#13, n#26L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=70]
+
+(10) Sort
+Input [4]: [year#9, cat_id#12, cat#13, n#26L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(11) Window
+Input [4]: [year#9, cat_id#12, cat#13, n#26L]
+Arguments: [sum(n#26L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#36L], [year#9]
+
+(12) Project
+Output [5]: [year#9, cat#13, n#26L, round(((cast(n#26L as double) * 100.0) / cast(_we0#36L as double)), 2) AS pct#34, cat_id#12]
+Input [5]: [year#9, cat_id#12, cat#13, n#26L, _we0#36L]
+
+(13) Exchange
+Input [5]: [year#9, cat#13, n#26L, pct#34, cat_id#12]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, cat_id#12 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=75]
+
+(14) Sort
+Input [5]: [year#9, cat#13, n#26L, pct#34, cat_id#12]
+Arguments: [year#9 ASC NULLS FIRST, cat_id#12 ASC NULLS FIRST], true, 0
+
+(15) AdaptiveSparkPlan
+Output [5]: [year#9, cat#13, n#26L, pct#34, cat_id#12]
+Arguments: isFinalPlan=false
+
+
+
+===== DataFrame API, cache=True: (a) =====
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- Sort (13)
+   +- Exchange (12)
+      +- HashAggregate (11)
+         +- Exchange (10)
+            +- HashAggregate (9)
+               +- Project (8)
+                  +- Project (7)
+                     +- InMemoryTableScan (1) (columnarIn=false, columnarOut=true)
+                           +- InMemoryRelation (2)
+                                 +- * Project (6)
+                                    +- * Filter (5)
+                                       +- * ColumnarToRow (4)
+                                          +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [3]: [len#60, stars#52, useful#53L]
+Arguments: [len#60, stars#52, useful#53L]
+
+(2) InMemoryRelation
+Arguments: [year#58, stars#52, useful#53L, len#60], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#52, useful#53L, text#56, year#58]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#58), (year#58 >= 2015), (year#58 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#52, useful#53L, text#56, year#58]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#52, useful#53L, text#56, year#58]
+Condition : (isnotnull(useful#53L) AND (useful#53L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#58, stars#52, useful#53L, length(text#56) AS len#60]
+Input [4]: [stars#52, useful#53L, text#56, year#58]
+
+(7) Project
+Output [3]: [stars#52, useful#53L, CASE WHEN (len#60 < 250) THEN 1 WHEN (len#60 < 750) THEN 2 WHEN (len#60 < 2000) THEN 3 ELSE 4 END AS cat_id#81]
+Input [3]: [len#60, stars#52, useful#53L]
+
+(8) Project
+Output [4]: [stars#52, useful#53L, cat_id#81, CASE WHEN (cat_id#81 = 1) THEN Σύντομη WHEN (cat_id#81 = 2) THEN Μεσαία WHEN (cat_id#81 = 3) THEN Εκτενής ELSE Πολύ εκτενής END AS cat#82]
+Input [3]: [stars#52, useful#53L, cat_id#81]
+
+(9) HashAggregate
+Input [4]: [stars#52, useful#53L, cat_id#81, cat#82]
+Keys [2]: [cat_id#81, cat#82]
+Functions [3]: [partial_count(1), partial_avg(stars#52), partial_avg(useful#53L)]
+Aggregate Attributes [5]: [count#166L, sum#167, count#168L, sum#169, count#170L]
+Results [7]: [cat_id#81, cat#82, count#171L, sum#172, count#173L, sum#174, count#175L]
+
+(10) Exchange
+Input [7]: [cat_id#81, cat#82, count#171L, sum#172, count#173L, sum#174, count#175L]
+Arguments: hashpartitioning(cat_id#81, cat#82, 200), ENSURE_REQUIREMENTS, [plan_id=113]
+
+(11) HashAggregate
+Input [7]: [cat_id#81, cat#82, count#171L, sum#172, count#173L, sum#174, count#175L]
+Keys [2]: [cat_id#81, cat#82]
+Functions [3]: [count(1), avg(stars#52), avg(useful#53L)]
+Aggregate Attributes [3]: [count(1)#92L, avg(stars#52)#93, avg(useful#53L)#94]
+Results [5]: [cat_id#81, cat#82, count(1)#92L AS n#83L, round(avg(stars#52)#93, 4) AS avg_stars#84, round(avg(useful#53L)#94, 4) AS avg_useful#85]
+
+(12) Exchange
+Input [5]: [cat_id#81, cat#82, n#83L, avg_stars#84, avg_useful#85]
+Arguments: rangepartitioning(avg_useful#85 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=116]
+
+(13) Sort
+Input [5]: [cat_id#81, cat#82, n#83L, avg_stars#84, avg_useful#85]
+Arguments: [avg_useful#85 DESC NULLS LAST], true, 0
+
+(14) AdaptiveSparkPlan
+Output [5]: [cat_id#81, cat#82, n#83L, avg_stars#84, avg_useful#85]
+Arguments: isFinalPlan=false
+
+
+
+===== DataFrame API, cache=True: (b) =====
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- Sort (17)
+   +- Exchange (16)
+      +- Project (15)
+         +- Window (14)
+            +- Sort (13)
+               +- Exchange (12)
+                  +- HashAggregate (11)
+                     +- Exchange (10)
+                        +- HashAggregate (9)
+                           +- Project (8)
+                              +- Project (7)
+                                 +- InMemoryTableScan (1) (columnarIn=false, columnarOut=true)
+                                       +- InMemoryRelation (2)
+                                             +- * Project (6)
+                                                +- * Filter (5)
+                                                   +- * ColumnarToRow (4)
+                                                      +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [len#60, year#58]
+Arguments: [len#60, year#58]
+
+(2) InMemoryRelation
+Arguments: [year#58, stars#52, useful#53L, len#60], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#52, useful#53L, text#56, year#58]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#58), (year#58 >= 2015), (year#58 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#52, useful#53L, text#56, year#58]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#52, useful#53L, text#56, year#58]
+Condition : (isnotnull(useful#53L) AND (useful#53L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#58, stars#52, useful#53L, length(text#56) AS len#60]
+Input [4]: [stars#52, useful#53L, text#56, year#58]
+
+(7) Project
+Output [2]: [year#58, CASE WHEN (len#60 < 250) THEN 1 WHEN (len#60 < 750) THEN 2 WHEN (len#60 < 2000) THEN 3 ELSE 4 END AS cat_id#81]
+Input [2]: [len#60, year#58]
+
+(8) Project
+Output [3]: [year#58, cat_id#81, CASE WHEN (cat_id#81 = 1) THEN Σύντομη WHEN (cat_id#81 = 2) THEN Μεσαία WHEN (cat_id#81 = 3) THEN Εκτενής ELSE Πολύ εκτενής END AS cat#82]
+Input [2]: [year#58, cat_id#81]
+
+(9) HashAggregate
+Input [3]: [year#58, cat_id#81, cat#82]
+Keys [3]: [year#58, cat_id#81, cat#82]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#236L]
+Results [4]: [year#58, cat_id#81, cat#82, count#237L]
+
+(10) Exchange
+Input [4]: [year#58, cat_id#81, cat#82, count#237L]
+Arguments: hashpartitioning(year#58, cat_id#81, cat#82, 200), ENSURE_REQUIREMENTS, [plan_id=147]
+
+(11) HashAggregate
+Input [4]: [year#58, cat_id#81, cat#82, count#237L]
+Keys [3]: [year#58, cat_id#81, cat#82]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#102L]
+Results [4]: [year#58, cat_id#81, cat#82, count(1)#102L AS n#95L]
+
+(12) Exchange
+Input [4]: [year#58, cat_id#81, cat#82, n#95L]
+Arguments: hashpartitioning(year#58, 200), ENSURE_REQUIREMENTS, [plan_id=150]
+
+(13) Sort
+Input [4]: [year#58, cat_id#81, cat#82, n#95L]
+Arguments: [year#58 ASC NULLS FIRST], false, 0
+
+(14) Window
+Input [4]: [year#58, cat_id#81, cat#82, n#95L]
+Arguments: [sum(n#95L) windowspecdefinition(year#58, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#105L], [year#58]
+
+(15) Project
+Output [5]: [year#58, cat#82, n#95L, round(((cast(n#95L as double) * 100.0) / cast(_we0#105L as double)), 2) AS pct#103, cat_id#81]
+Input [5]: [year#58, cat_id#81, cat#82, n#95L, _we0#105L]
+
+(16) Exchange
+Input [5]: [year#58, cat#82, n#95L, pct#103, cat_id#81]
+Arguments: rangepartitioning(year#58 ASC NULLS FIRST, cat_id#81 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=155]
+
+(17) Sort
+Input [5]: [year#58, cat#82, n#95L, pct#103, cat_id#81]
+Arguments: [year#58 ASC NULLS FIRST, cat_id#81 ASC NULLS FIRST], true, 0
+
+(18) AdaptiveSparkPlan
+Output [5]: [year#58, cat#82, n#95L, pct#103, cat_id#81]
+Arguments: isFinalPlan=false
+
+
+
+===== SQL API, no cache: (a) =====
+== Physical Plan ==
+AdaptiveSparkPlan (10)
++- Sort (9)
+   +- Exchange (8)
+      +- HashAggregate (7)
+         +- Exchange (6)
+            +- HashAggregate (5)
+               +- Project (4)
+                  +- Project (3)
+                     +- Filter (2)
+                        +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#241, useful#242L, text#245, year#247]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#247), (year#247 >= 2015), (year#247 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#241, useful#242L, text#245, year#247]
+Condition : (isnotnull(useful#242L) AND (useful#242L >= 1))
+
+(3) Project
+Output [3]: [stars#241, useful#242L, length(text#245) AS len#258]
+Input [4]: [stars#241, useful#242L, text#245, year#247]
+
+(4) Project
+Output [3]: [stars#241, useful#242L, CASE WHEN (len#258 < 250) THEN 1 WHEN (len#258 < 750) THEN 2 WHEN (len#258 < 2000) THEN 3 ELSE 4 END AS cat_id#249]
+Input [3]: [stars#241, useful#242L, len#258]
+
+(5) HashAggregate
+Input [3]: [stars#241, useful#242L, cat_id#249]
+Keys [1]: [cat_id#249]
+Functions [3]: [partial_count(1), partial_avg(stars#241), partial_avg(useful#242L)]
+Aggregate Attributes [5]: [count#262L, sum#263, count#264L, sum#265, count#266L]
+Results [6]: [cat_id#249, count#267L, sum#268, count#269L, sum#270, count#271L]
+
+(6) Exchange
+Input [6]: [cat_id#249, count#267L, sum#268, count#269L, sum#270, count#271L]
+Arguments: hashpartitioning(cat_id#249, 200), ENSURE_REQUIREMENTS, [plan_id=186]
+
+(7) HashAggregate
+Input [6]: [cat_id#249, count#267L, sum#268, count#269L, sum#270, count#271L]
+Keys [1]: [cat_id#249]
+Functions [3]: [count(1), avg(stars#241), avg(useful#242L)]
+Aggregate Attributes [3]: [count(1)#259L, avg(stars#241)#260, avg(useful#242L)#261]
+Results [4]: [CASE WHEN (cat_id#249 = 1) THEN Σύντομη WHEN (cat_id#249 = 2) THEN Μεσαία WHEN (cat_id#249 = 3) THEN Εκτενής ELSE Πολύ εκτενής END AS cat#250, count(1)#259L AS n#251L, round(avg(stars#241)#260, 4) AS avg_stars#252, round(avg(useful#242L)#261, 4) AS avg_useful#253]
+
+(8) Exchange
+Input [4]: [cat#250, n#251L, avg_stars#252, avg_useful#253]
+Arguments: rangepartitioning(avg_useful#253 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=189]
+
+(9) Sort
+Input [4]: [cat#250, n#251L, avg_stars#252, avg_useful#253]
+Arguments: [avg_useful#253 DESC NULLS LAST], true, 0
+
+(10) AdaptiveSparkPlan
+Output [4]: [cat#250, n#251L, avg_stars#252, avg_useful#253]
+Arguments: isFinalPlan=false
+
+
+
+===== SQL API, no cache: (b) =====
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- Sort (13)
+   +- Exchange (12)
+      +- Project (11)
+         +- Window (10)
+            +- Sort (9)
+               +- Exchange (8)
+                  +- HashAggregate (7)
+                     +- Exchange (6)
+                        +- HashAggregate (5)
+                           +- Project (4)
+                              +- Project (3)
+                                 +- Filter (2)
+                                    +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#242L, text#245, year#247]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#247), (year#247 >= 2015), (year#247 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#242L, text#245, year#247]
+Condition : (isnotnull(useful#242L) AND (useful#242L >= 1))
+
+(3) Project
+Output [2]: [year#247, length(text#245) AS len#280]
+Input [3]: [useful#242L, text#245, year#247]
+
+(4) Project
+Output [2]: [year#247, CASE WHEN (len#280 < 250) THEN 1 WHEN (len#280 < 750) THEN 2 WHEN (len#280 < 2000) THEN 3 ELSE 4 END AS cat_id#272]
+Input [2]: [year#247, len#280]
+
+(5) HashAggregate
+Input [2]: [year#247, cat_id#272]
+Keys [2]: [year#247, cat_id#272]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#284L]
+Results [3]: [year#247, cat_id#272, count#285L]
+
+(6) Exchange
+Input [3]: [year#247, cat_id#272, count#285L]
+Arguments: hashpartitioning(year#247, cat_id#272, 200), ENSURE_REQUIREMENTS, [plan_id=222]
+
+(7) HashAggregate
+Input [3]: [year#247, cat_id#272, count#285L]
+Keys [2]: [year#247, cat_id#272]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#281L]
+Results [4]: [year#247, CASE WHEN (cat_id#272 = 1) THEN Σύντομη WHEN (cat_id#272 = 2) THEN Μεσαία WHEN (cat_id#272 = 3) THEN Εκτενής ELSE Πολύ εκτενής END AS cat#273, count(1)#281L AS n#274L, cat_id#272]
+
+(8) Exchange
+Input [4]: [year#247, cat#273, n#274L, cat_id#272]
+Arguments: hashpartitioning(year#247, 200), ENSURE_REQUIREMENTS, [plan_id=225]
+
+(9) Sort
+Input [4]: [year#247, cat#273, n#274L, cat_id#272]
+Arguments: [year#247 ASC NULLS FIRST], false, 0
+
+(10) Window
+Input [4]: [year#247, cat#273, n#274L, cat_id#272]
+Arguments: [sum(n#274L) windowspecdefinition(year#247, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#283L], [year#247]
+
+(11) Project
+Output [5]: [year#247, cat#273, n#274L, round(((100.0 * cast(n#274L as decimal(20,0))) / cast(_we0#283L as decimal(20,0))), 2) AS pct#275, cat_id#272]
+Input [5]: [year#247, cat#273, n#274L, cat_id#272, _we0#283L]
+
+(12) Exchange
+Input [5]: [year#247, cat#273, n#274L, pct#275, cat_id#272]
+Arguments: rangepartitioning(year#247 ASC NULLS FIRST, cat_id#272 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=230]
+
+(13) Sort
+Input [5]: [year#247, cat#273, n#274L, pct#275, cat_id#272]
+Arguments: [year#247 ASC NULLS FIRST, cat_id#272 ASC NULLS FIRST], true, 0
+
+(14) AdaptiveSparkPlan
+Output [5]: [year#247, cat#273, n#274L, pct#275, cat_id#272]
+Arguments: isFinalPlan=false
+
+

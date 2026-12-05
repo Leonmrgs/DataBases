@@ -1,0 +1,92 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/05 14:02:05 INFO SparkContext: Running Spark version 4.2.1
+26/12/05 14:02:05 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/05 14:02:05 INFO SparkContext: Java version 17.0.21.1+2-1-24.04.1-Ubuntu
+26/12/05 14:02:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/05 14:02:05 INFO ResourceUtils: ==============================================================
+26/12/05 14:02:05 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/05 14:02:05 INFO ResourceUtils: ==============================================================
+26/12/05 14:02:05 INFO SparkContext: Submitted application: q1_df_nocache_3
+26/12/05 14:02:05 INFO SecurityManager: Changing view acls to: leon
+26/12/05 14:02:05 INFO SecurityManager: Changing modify acls to: leon
+26/12/05 14:02:05 INFO SecurityManager: Changing view acls groups to: leon
+26/12/05 14:02:05 INFO SecurityManager: Changing modify acls groups to: leon
+26/12/05 14:02:05 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: leon groups with view permissions: EMPTY; users with modify permissions: leon; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/05 14:02:05 INFO Utils: Successfully started service 'sparkDriver' on port 40000.
+26/12/05 14:02:05 INFO SparkEnv: Registering MapOutputTracker
+26/12/05 14:02:05 INFO SparkEnv: Registering BlockManagerMaster
+26/12/05 14:02:05 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/05 14:02:05 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/05 14:02:05 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/05 14:02:05 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-67d25e08-e84c-42b3-a052-8668d719a150
+26/12/05 14:02:05 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/05 14:02:05 INFO JettyUtils: Start Jetty 192.168.2.25:4040 for SparkUI
+26/12/05 14:02:05 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/05 14:02:06 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 2048, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/05 14:02:06 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/05 14:02:06 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/05 14:02:06 INFO SecurityManager: Changing view acls to: leon
+26/12/05 14:02:06 INFO SecurityManager: Changing modify acls to: leon
+26/12/05 14:02:06 INFO SecurityManager: Changing view acls groups to: leon
+26/12/05 14:02:06 INFO SecurityManager: Changing modify acls groups to: leon
+26/12/05 14:02:06 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: leon groups with view permissions: EMPTY; users with modify permissions: leon; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://192.168.2.25:7077...
+26/12/05 14:02:06 INFO TransportClientFactory: Successfully created connection to /192.168.2.25:7077 after 24 ms (0 ms spent in bootstraps)
+26/12/05 14:02:06 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261205140206-0027
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205140206-0027/0 on worker-20261205130916-192.168.2.28-45972 (192.168.2.28:45972) with 1 core(s)
+26/12/05 14:02:06 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205140206-0027/0 on hostPort 192.168.2.28:45972 with 1 core(s), 2.0 GiB RAM
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205140206-0027/1 on worker-20261205130916-192.168.2.28-45972 (192.168.2.28:45972) with 1 core(s)
+26/12/05 14:02:06 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205140206-0027/1 on hostPort 192.168.2.28:45972 with 1 core(s), 2.0 GiB RAM
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205140206-0027/2 on worker-20261205130450-192.168.2.25-45699 (192.168.2.25:45699) with 1 core(s)
+26/12/05 14:02:06 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205140206-0027/2 on hostPort 192.168.2.25:45699 with 1 core(s), 2.0 GiB RAM
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261205140206-0027/3 on worker-20261205130450-192.168.2.25-45699 (192.168.2.25:45699) with 1 core(s)
+26/12/05 14:02:06 INFO StandaloneSchedulerBackend: Granted executor ID app-20261205140206-0027/3 on hostPort 192.168.2.25:45699 with 1 core(s), 2.0 GiB RAM
+26/12/05 14:02:06 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40010.
+26/12/05 14:02:06 INFO NettyBlockTransferService: Server created on 192.168.2.25:40010
+26/12/05 14:02:06 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/05 14:02:06 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 14:02:06 INFO BlockManagerMasterEndpoint: Registering block manager 192.168.2.25:40010 with 1048.8 MiB RAM, BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 14:02:06 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205140206-0027/0 is now RUNNING
+26/12/05 14:02:06 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 192.168.2.25, 40010, None)
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205140206-0027/1 is now RUNNING
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205140206-0027/3 is now RUNNING
+26/12/05 14:02:06 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261205140206-0027/2 is now RUNNING
+26/12/05 14:02:06 INFO RollingEventLogFilesWriter: Logging events to file:/home/leon/spark-events/eventlog_v2_app-20261205140206-0027/events_1_app-20261205140206-0027.zstd
+26/12/05 14:02:07 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+RESULT (a):
+   (4, 'Πολύ εκτενής', 83489, 2.848, 5.0939)
+   (3, 'Εκτενής', 611265, 3.3544, 3.3743)
+   (2, 'Μεσαία', 1069445, 3.6437, 2.1635)
+   (1, 'Σύντομη', 412217, 3.8631, 1.6438)
+RESULT (b):
+   (2015, 'Σύντομη', 62461, 18.8, 1)
+   (2015, 'Μεσαία', 158736, 47.77, 2)
+   (2015, 'Εκτενής', 96338, 28.99, 3)
+   (2015, 'Πολύ εκτενής', 14739, 4.44, 4)
+   (2016, 'Σύντομη', 62808, 18.48, 1)
+   (2016, 'Μεσαία', 164958, 48.53, 2)
+   (2016, 'Εκτενής', 97621, 28.72, 3)
+   (2016, 'Πολύ εκτενής', 14515, 4.27, 4)
+   (2017, 'Σύντομη', 62611, 18.55, 1)
+   (2017, 'Μεσαία', 163927, 48.57, 2)
+   (2017, 'Εκτενής', 97304, 28.83, 3)
+   (2017, 'Πολύ εκτενής', 13640, 4.04, 4)
+   (2018, 'Σύντομη', 67113, 18.42, 1)
+   (2018, 'Μεσαία', 179314, 49.22, 2)
+   (2018, 'Εκτενής', 104085, 28.57, 3)
+   (2018, 'Πολύ εκτενής', 13811, 3.79, 4)
+   (2019, 'Σύντομη', 66427, 18.59, 1)
+   (2019, 'Μεσαία', 177833, 49.77, 2)
+   (2019, 'Εκτενής', 100363, 28.09, 3)
+   (2019, 'Πολύ εκτενής', 12656, 3.54, 4)
+   (2020, 'Σύντομη', 44589, 19.85, 1)
+   (2020, 'Μεσαία', 113991, 50.75, 2)
+   (2020, 'Εκτενής', 58965, 26.25, 3)
+   (2020, 'Πολύ εκτενής', 7053, 3.14, 4)
+   (2021, 'Σύντομη', 46208, 20.95, 1)
+   (2021, 'Μεσαία', 110686, 50.18, 2)
+   (2021, 'Εκτενής', 56589, 25.66, 3)
+   (2021, 'Πολύ εκτενής', 7075, 3.21, 4)
+TIMING variant=nocache api=df rep=3 prep=0.00 a=10.86 b=6.68 total=17.55

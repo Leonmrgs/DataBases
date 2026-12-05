@@ -1,0 +1,32 @@
+nohup: ignoring input
+=== q1 variant=nocache api=df rep=1 13:52:36 ===
+TIMING variant=nocache api=df rep=1 prep=0.00 a=14.06 b=8.83 total=22.89
+=== q1 variant=cache api=df rep=1 13:53:25 ===
+TIMING variant=cache api=df rep=1 prep=9.40 a=3.26 b=2.51 total=15.18
+=== q1 variant=fullcache api=df rep=1 13:54:08 ===
+TIMING variant=fullcache api=df rep=1 prep=29.43 a=53.96 b=5.72 total=89.11
+=== q1 variant=nocache api=sql rep=1 13:55:56 ===
+TIMING variant=nocache api=sql rep=1 prep=0.24 a=14.10 b=7.43 total=21.77
+=== q1 variant=cache api=sql rep=1 13:56:44 ===
+TIMING variant=cache api=sql rep=1 prep=10.20 a=2.72 b=2.27 total=15.19
+=== q1 variant=nocache api=df rep=2 13:57:27 ===
+TIMING variant=nocache api=df rep=2 prep=0.00 a=11.18 b=8.03 total=19.21
+=== q1 variant=cache api=df rep=2 13:58:10 ===
+TIMING variant=cache api=df rep=2 prep=8.20 a=2.59 b=2.57 total=13.37
+=== q1 variant=fullcache api=df rep=2 13:58:51 ===
+TIMING variant=fullcache api=df rep=2 prep=25.51 a=36.98 b=8.17 total=70.66
+=== q1 variant=nocache api=sql rep=2 14:00:26 ===
+TIMING variant=nocache api=sql rep=2 prep=0.27 a=12.08 b=7.40 total=19.74
+=== q1 variant=cache api=sql rep=2 14:01:11 ===
+TIMING variant=cache api=sql rep=2 prep=10.87 a=2.44 b=3.40 total=16.71
+=== q1 variant=nocache api=df rep=3 14:01:55 ===
+TIMING variant=nocache api=df rep=3 prep=0.00 a=10.86 b=6.68 total=17.55
+=== q1 variant=cache api=df rep=3 14:02:37 ===
+TIMING variant=cache api=df rep=3 prep=8.56 a=3.12 b=2.31 total=13.99
+=== q1 variant=fullcache api=df rep=3 14:03:18 ===
+TIMING variant=fullcache api=df rep=3 prep=34.04 a=11.78 b=6.74 total=52.55
+=== q1 variant=nocache api=sql rep=3 14:04:33 ===
+TIMING variant=nocache api=sql rep=3 prep=0.25 a=11.15 b=7.53 total=18.93
+=== q1 variant=cache api=sql rep=3 14:05:20 ===
+TIMING variant=cache api=sql rep=3 prep=9.73 a=2.67 b=3.04 total=15.44
+ALL_DONE

@@ -1,0 +1,18 @@
+user schema: struct<user_id:string,review_count:bigint,yelping_since:string,elite:string,friends:string,fans:bigint,average_stars:double>
+review schema: struct<review_id:string,user_id:string,business_id:string,stars:double,useful:bigint,funny:bigint,cool:bigint,text:string,date:string,year:int>
+business schema: struct<business_id:string,name:string,address:string,city:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,review_count:bigint,is_open:bigint,attributes:string,categories:string,hours:string>
+users: 1987897 distinct user_id: 1987897
+yelping_since sample: ['2016-07-03 16:48:45', '2011-10-03 23:56:41', '2011-06-07 23:21:24']
+yelping_since null: 0
+yelping_since not castable to timestamp: 0
+users per signup year: [(2004, 90), (2005, 937), (2006, 5423), (2007, 15340), (2008, 31097), (2009, 64911), (2010, 109054), (2011, 176435), (2012, 195955), (2013, 209762), (2014, 233465), (2015, 247850), (2016, 217620), (2017, 151024), (2018, 133568), (2019, 104655), (2020, 47444), (2021, 40485), (2022, 2782)]
+elite null: 0 | elite empty string: 1896699
+elite token length distribution: [(0, 1896699), (2, 79858), (4, 300638)]
+elite tokens that are not 4 digits (token, count): [('', 1896699), ('20', 79858)]
+users with a short (1-3 digit) elite token: 39929
+raw elite examples with short token: ['20,20,2021', '20,20,2021', '2019,20,20,2021', '2019,20,20,2021', '2019,20,20,2021', '2018,2019,20,20,2021', '2019,20,20,2021', '20,20,2021', '2018,2019,20,20,2021', '2016,2017,2019,20,20,2021']
+valid elite years (year, count): [('2006', 775), ('2007', 2023), ('2008', 3185), ('2009', 5479), ('2010', 8772), ('2011', 10997), ('2012', 15222), ('2013', 16193), ('2014', 18571), ('2015', 24175), ('2016', 29636), ('2017', 36015), ('2018', 41009), ('2019', 44044), ('2021', 44542)]
+reviews total: 6990280
+reviews whose user_id is not in user: 33
+reviews whose business_id is not in business: 0
+users with no review in review.json: 0

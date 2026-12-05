@@ -1,0 +1,11 @@
+nohup: ignoring input
+    [workers alive: 2 @ 17:10:59]
+=== q3 replicate_nl sample=0.001 rep=1 17:10:59 ===
+TIMING api=df strategy=replicate_nl_s0.001 aqe=on rep=1 seconds=25.41 rows=18 status=OK
+    [workers alive: 2 @ 17:11:55]
+=== q3 replicate_nl sample=0.001 rep=2 17:11:55 ===
+TIMING api=df strategy=replicate_nl_s0.001 aqe=on rep=2 seconds=24.03 rows=18 status=OK
+    [workers alive: 2 @ 17:12:44]
+=== q3 replicate_nl sample=0.001 rep=3 17:12:44 ===
+TIMING api=df strategy=replicate_nl_s0.001 aqe=on rep=3 seconds=24.37 rows=18 status=OK
+ALL_DONE
