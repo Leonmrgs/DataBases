@@ -1,6 +1,6 @@
 #!/bin/bash
 # Query 3: η καλύτερη στρατηγική με AQE ενεργό και ανενεργό. Χρήση: run_q3_aqe.sh <api> <strategy>
-MASTER_IP=192.168.2.25
+MASTER_IP=192.168.2.10
 OPTS="--master spark://$MASTER_IP:7077 --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
 CODE=~/advdb/code/13_q3.py
 api=${1:-df}; s=${2:-default}

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Query 2: 4 executors x (1 core, 2 GB), driver 2 GB. Κάθε επανάληψη = νέα εφαρμογή, χωρίς cache.
-OPTS="--master spark://192.168.2.25:7077 --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
+OPTS="--master spark://192.168.2.10:7077 --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
 CODE=~/advdb/code/11_q2.py
 mkdir -p ~/advdb/results
 for r in 1 2 3; do

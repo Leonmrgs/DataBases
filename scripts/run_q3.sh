@@ -3,7 +3,7 @@
 # Πρώτα μία εκτέλεση προθέρμανσης (rep=0, δεν μετράει: γεμίζει η page cache με τα Parquet),
 # μετά 3 επαναλήψεις όπου οι διαμορφώσεις εναλλάσσονται (default df/sql, και hints BROADCAST/MERGE/SHUFFLE_HASH στο DataFrame).
 # Πριν και μετά από κάθε εκτέλεση ελέγχεται ότι το Master βλέπει 2 ζωντανούς workers· αλλιώς το script σταματά.
-MASTER_IP=192.168.2.25
+MASTER_IP=192.168.2.10
 OPTS="--master spark://$MASTER_IP:7077 --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
 CODE=~/advdb/code/13_q3.py
 mkdir -p ~/advdb/results

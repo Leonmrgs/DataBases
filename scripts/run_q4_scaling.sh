@@ -2,7 +2,7 @@
 # Query 4: κλιμάκωση της ταχύτερης εκδοχής: 2 executors x 3 GB, με 1, 2, 4 cores ο καθένας.
 # Χρήση: run_q4_scaling.sh <cross|nn>
 V=${1:?usage: run_q4_scaling.sh cross|nn}
-MASTER_IP=192.168.2.25
+MASTER_IP=192.168.2.10
 CODE=~/advdb/code/15_q4.py
 PARTS=16   # σταθερό για όλες τις ρυθμίσεις, ώστε να αλλάζουν μόνο οι πυρήνες
 cd ~/advdb && mkdir -p results

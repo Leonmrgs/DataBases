@@ -1,6 +1,6 @@
 #!/bin/bash
 # Query 4: έλεγχος: cross με REPARTITION(16) στη διαμόρφωση της σύγκρισης (4 executors x 1 core x 2 GB)
-MASTER_IP=192.168.2.25
+MASTER_IP=192.168.2.10
 OPTS="--master spark://$MASTER_IP:7077 --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
 CODE=~/advdb/code/15_q4.py
 cd ~/advdb && mkdir -p results

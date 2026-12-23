@@ -1,0 +1,25 @@
+=== q5 1x4c8g rep=0 15:33:20 ===
+TIMING tag=1x4c8g aqe=on rep=0 seconds=7.97 rows=3 status=OK
+=== q5 2x2c4g rep=0 15:34:02 ===
+TIMING tag=2x2c4g aqe=on rep=0 seconds=8.23 rows=3 status=OK
+=== q5 4x1c2g rep=0 15:34:40 ===
+TIMING tag=4x1c2g aqe=on rep=0 seconds=10.25 rows=3 status=OK
+=== q5 1x4c8g rep=1 15:35:25 ===
+TIMING tag=1x4c8g aqe=on rep=1 seconds=7.45 rows=3 status=OK
+=== q5 2x2c4g rep=1 15:36:02 ===
+TIMING tag=2x2c4g aqe=on rep=1 seconds=8.42 rows=3 status=OK
+=== q5 4x1c2g rep=1 15:36:44 ===
+TIMING tag=4x1c2g aqe=on rep=1 seconds=9.78 rows=3 status=OK
+=== q5 1x4c8g rep=2 15:37:27 ===
+TIMING tag=1x4c8g aqe=on rep=2 seconds=7.45 rows=3 status=OK
+=== q5 2x2c4g rep=2 15:38:03 ===
+TIMING tag=2x2c4g aqe=on rep=2 seconds=8.18 rows=3 status=OK
+=== q5 4x1c2g rep=2 15:38:44 ===
+TIMING tag=4x1c2g aqe=on rep=2 seconds=10.28 rows=3 status=OK
+=== q5 1x4c8g rep=3 15:39:27 ===
+TIMING tag=1x4c8g aqe=on rep=3 seconds=7.65 rows=3 status=OK
+=== q5 2x2c4g rep=3 15:40:04 ===
+TIMING tag=2x2c4g aqe=on rep=3 seconds=8.11 rows=3 status=OK
+=== q5 4x1c2g rep=3 15:40:45 ===
+TIMING tag=4x1c2g aqe=on rep=3 seconds=10.02 rows=3 status=OK
+ALL_DONE

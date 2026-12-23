@@ -1,6 +1,6 @@
 #!/bin/bash
 # Query 4: χρονομετρήσεις cross (α) και nn (β), 4 executors x (1 core, 2 GB), warm-up + 3 επαναλήψεις εναλλάξ
-MASTER_IP=192.168.2.25
+MASTER_IP=192.168.2.10
 OPTS="--master spark://$MASTER_IP:7077 --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
 CODE=~/advdb/code/15_q4.py
 cd ~/advdb && mkdir -p results

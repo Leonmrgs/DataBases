@@ -1,0 +1,849 @@
+===== BEFORE execution =====
+== Physical Plan ==
+AdaptiveSparkPlan (45)
++- Sort (44)
+   +- HashAggregate (43)
+      +- HashAggregate (42)
+         +- Generate (41)
+            +- Project (40)
+               +- Window (39)
+                  +- Sort (38)
+                     +- Window (37)
+                        +- Sort (36)
+                           +- Exchange (35)
+                              +- Project (34)
+                                 +- SortMergeJoin LeftOuter (33)
+                                    :- Sort (16)
+                                    :  +- Project (15)
+                                    :     +- BroadcastHashJoin Inner BuildRight (14)
+                                    :        :- Project (9)
+                                    :        :  +- Filter (8)
+                                    :        :     +- HashAggregate (7)
+                                    :        :        +- Exchange (6)
+                                    :        :           +- HashAggregate (5)
+                                    :        :              +- Project (4)
+                                    :        :                 +- Project (3)
+                                    :        :                    +- Filter (2)
+                                    :        :                       +- Scan parquet  (1)
+                                    :        +- BroadcastExchange (13)
+                                    :           +- Project (12)
+                                    :              +- Filter (11)
+                                    :                 +- Scan parquet  (10)
+                                    +- Sort (32)
+                                       +- HashAggregate (31)
+                                          +- Exchange (30)
+                                             +- HashAggregate (29)
+                                                +- Project (28)
+                                                   +- BroadcastHashJoin Inner BuildLeft (27)
+                                                      :- BroadcastExchange (20)
+                                                      :  +- Project (19)
+                                                      :     +- Filter (18)
+                                                      :        +- Scan parquet  (17)
+                                                      +- HashAggregate (26)
+                                                         +- Exchange (25)
+                                                            +- HashAggregate (24)
+                                                               +- Project (23)
+                                                                  +- Filter (22)
+                                                                     +- Scan parquet  (21)
+
+
+(1) Scan parquet 
+Output [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/business]
+PushedFilters: [IsNotNull(is_open), IsNotNull(categories), StringContains(categories,Restaurants)]
+ReadSchema: struct<postal_code:string,is_open:bigint,attributes:string,categories:string,hours:string>
+
+(2) Filter
+Input [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+Condition : ((((isnotnull(is_open#911L) AND isnotnull(categories#913)) AND (try_cast(is_open#911L as int) = 1)) AND Contains(categories#913, Restaurants)) AND RLIKE(trim(postal_code#906, None), ^[0-9]{5}$))
+
+(3) Project
+Output [3]: [trim(postal_code#906, None) AS pc#915, static_invoke(VariantExpressionEvalUtils.parseJson(attributes#912, false, false, true)) AS attr#916, static_invoke(VariantExpressionEvalUtils.parseJson(hours#914, false, false, true)) AS hrs#917]
+Input [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+
+(4) Project
+Output [3]: [pc#915, try_cast(try_variant_get(attr#916, $.RestaurantsPriceRange2, StringType, false, Some(Europe/Athens)) as int) AS price_raw#922, CASE WHEN isnull(hrs#917) THEN null ELSE aggregate(transform(array(try_variant_get(hrs#917, $.Monday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Tuesday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Wednesday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Thursday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Friday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Saturday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Sunday, StringType, false, Some(Europe/Athens))), lambdafunction(coalesce((cast(CASE WHEN (((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) <= ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) THEN ((((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) + 1440) - ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) ELSE (((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) - ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) END as double) / 60.0), 0.0), lambda s#63, false)), 0.0, lambdafunction((lambda acc#64 + lambda x#65), lambda acc#64, lambda x#65, false), lambdafunction(lambda id#66, lambda id#66, false)) END AS weekly_hours#923]
+Input [3]: [pc#915, attr#916, hrs#917]
+
+(5) HashAggregate
+Input [3]: [pc#915, price_raw#922, weekly_hours#923]
+Keys [1]: [pc#915]
+Functions [3]: [partial_count(1), partial_avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END), partial_avg(weekly_hours#923)]
+Aggregate Attributes [5]: [count#1292L, sum#1293, count#1294L, sum#1295, count#1296L]
+Results [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+
+(6) Exchange
+Input [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Arguments: hashpartitioning(pc#915, 200), ENSURE_REQUIREMENTS, [plan_id=125]
+
+(7) HashAggregate
+Input [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Keys [1]: [pc#915]
+Functions [3]: [count(1), avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END), avg(weekly_hours#923)]
+Aggregate Attributes [3]: [count(1)#56L, avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END)#75, avg(weekly_hours#923)#76]
+Results [4]: [pc#915, count(1)#56L AS _aggregateexpression#924L, avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END)#75 AS _aggregateexpression#925, avg(weekly_hours#923)#76 AS _aggregateexpression#926]
+
+(8) Filter
+Input [4]: [pc#915, _aggregateexpression#924L, _aggregateexpression#925, _aggregateexpression#926]
+Condition : (_aggregateexpression#924L >= 20)
+
+(9) Project
+Output [4]: [pc#915, _aggregateexpression#924L AS n_rest#931L, _aggregateexpression#925 AS avg_price#932, _aggregateexpression#926 AS avg_hours#933]
+Input [4]: [pc#915, _aggregateexpression#924L, _aggregateexpression#925, _aggregateexpression#926]
+
+(10) Scan parquet 
+Output [3]: [zcta#934, median_household_income#935L, population#936L]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/acs]
+PushedFilters: [IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0), IsNotNull(zcta)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(11) Filter
+Input [3]: [zcta#934, median_household_income#935L, population#936L]
+Condition : (((((isnotnull(median_household_income#935L) AND isnotnull(population#936L)) AND (median_household_income#935L >= 0)) AND (population#936L > 0)) AND RLIKE(zcta#934, ^[0-9]{5}$)) AND isnotnull(zcta#934))
+
+(12) Project
+Output [3]: [zcta#934, median_household_income#935L AS income#937L, population#936L]
+Input [3]: [zcta#934, median_household_income#935L, population#936L]
+
+(13) BroadcastExchange
+Input [3]: [zcta#934, income#937L, population#936L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=130]
+
+(14) BroadcastHashJoin
+Left keys [1]: [pc#915]
+Right keys [1]: [zcta#934]
+Join type: Inner
+Join condition: None
+
+(15) Project
+Output [6]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L]
+Input [7]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, zcta#934, income#937L, population#936L]
+
+(16) Sort
+Input [6]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L]
+Arguments: [pc#915 ASC NULLS FIRST], false, 0
+
+(17) Scan parquet 
+Output [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/business]
+PushedFilters: [IsNotNull(is_open), IsNotNull(categories), StringContains(categories,Restaurants), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:bigint,categories:string>
+
+(18) Filter
+Input [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+Condition : (((((isnotnull(is_open#948L) AND isnotnull(categories#950)) AND (try_cast(is_open#948L as int) = 1)) AND Contains(categories#950, Restaurants)) AND RLIKE(trim(postal_code#943, None), ^[0-9]{5}$)) AND isnotnull(business_id#938))
+
+(19) Project
+Output [2]: [business_id#938, trim(postal_code#943, None) AS pc#958]
+Input [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+
+(20) BroadcastExchange
+Input [2]: [business_id#938, pc#958]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=136]
+
+(21) Scan parquet 
+Output [3]: [business_id#963, stars#964, year#970]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#970), (year#970 >= 2017), (year#970 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(22) Filter
+Input [3]: [business_id#963, stars#964, year#970]
+Condition : isnotnull(business_id#963)
+
+(23) Project
+Output [2]: [business_id#963, stars#964]
+Input [3]: [business_id#963, stars#964, year#970]
+
+(24) HashAggregate
+Input [2]: [business_id#963, stars#964]
+Keys [1]: [business_id#963]
+Functions [2]: [partial_sum(stars#964), partial_count(1)]
+Aggregate Attributes [2]: [sum#1306, count#1307L]
+Results [3]: [business_id#963, sum#1308, count#1309L]
+
+(25) Exchange
+Input [3]: [business_id#963, sum#1308, count#1309L]
+Arguments: hashpartitioning(business_id#963, 200), ENSURE_REQUIREMENTS, [plan_id=133]
+
+(26) HashAggregate
+Input [3]: [business_id#963, sum#1308, count#1309L]
+Keys [1]: [business_id#963]
+Functions [2]: [sum(stars#964), count(1)]
+Aggregate Attributes [2]: [sum(stars#964)#62, count(1)#58L]
+Results [3]: [business_id#963, sum(stars#964)#62 AS s#971, count(1)#58L AS c#972L]
+
+(27) BroadcastHashJoin
+Left keys [1]: [business_id#938]
+Right keys [1]: [business_id#963]
+Join type: Inner
+Join condition: None
+
+(28) Project
+Output [3]: [pc#958, s#971, c#972L]
+Input [5]: [business_id#938, pc#958, business_id#963, s#971, c#972L]
+
+(29) HashAggregate
+Input [3]: [pc#958, s#971, c#972L]
+Keys [1]: [pc#958]
+Functions [2]: [partial_sum(s#971), partial_sum(c#972L)]
+Aggregate Attributes [2]: [sum#1302, sum#1303L]
+Results [3]: [pc#958, sum#1304, sum#1305L]
+
+(30) Exchange
+Input [3]: [pc#958, sum#1304, sum#1305L]
+Arguments: hashpartitioning(pc#958, 200), ENSURE_REQUIREMENTS, [plan_id=141]
+
+(31) HashAggregate
+Input [3]: [pc#958, sum#1304, sum#1305L]
+Keys [1]: [pc#958]
+Functions [2]: [sum(s#971), sum(c#972L)]
+Aggregate Attributes [2]: [sum(s#971)#77, sum(c#972L)#78L]
+Results [2]: [pc#958, (sum(s#971)#77 / cast(sum(c#972L)#78L as double)) AS avg_stars#976]
+
+(32) Sort
+Input [2]: [pc#958, avg_stars#976]
+Arguments: [pc#958 ASC NULLS FIRST], false, 0
+
+(33) SortMergeJoin
+Left keys [1]: [pc#915]
+Right keys [1]: [pc#958]
+Join type: LeftOuter
+Join condition: None
+
+(34) Project
+Output [6]: [pc#915 AS zcta#983, income#937L, (cast((n_rest#931L * 1000) as double) / cast(population#936L as double)) AS density#987, avg_price#932 AS price#988, avg_hours#933 AS hours#989, avg_stars#976 AS stars#990]
+Input [8]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L, pc#958, avg_stars#976]
+
+(35) Exchange
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=150]
+
+(36) Sort
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: [income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST], false, 0
+
+(37) Window
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: [row_number() windowspecdefinition(income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn_top#992], [income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST]
+
+(38) Sort
+Input [7]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992]
+Arguments: [income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST], false, 0
+
+(39) Window
+Input [7]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992]
+Arguments: [row_number() windowspecdefinition(income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn_bot#993], [income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST]
+
+(40) Project
+Output [7]: [income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+Input [8]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+
+(41) Generate
+Input [7]: [income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+Arguments: explode(knownnotcontainsnull(filter(array(all, CASE WHEN (rn_top#992 <= 10) THEN top10 END, CASE WHEN (rn_bot#993 <= 10) THEN bottom10 END), lambdafunction(isnotnull(lambda arg#107), lambda arg#107, false)))), [income#937L, density#987, price#988, hours#989, stars#990], false, [scope#108]
+
+(42) HashAggregate
+Input [6]: [income#937L, density#987, price#988, hours#989, stars#990, scope#108]
+Keys [1]: [scope#108]
+Functions [17]: [partial_count(1), partial_count(density#987), partial_covar_pop(cast(income#937L as double), density#987), partial_stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END), partial_stddev_pop(density#987), partial_count(price#988), partial_covar_pop(cast(income#937L as double), price#988), partial_stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END), partial_stddev_pop(price#988), partial_count(hours#989), partial_covar_pop(cast(income#937L as double), hours#989), partial_stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END), partial_stddev_pop(hours#989), partial_count(stars#990), partial_covar_pop(cast(income#937L as double), stars#990), partial_stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END), partial_stddev_pop(stars#990)]
+Aggregate Attributes [45]: [count#1282L, count#1283L, n#1026, xAvg#1027, yAvg#1028, ck#1029, n#1154, avg#1155, m2#1156, n#1042, avg#1043, m2#1044, count#1284L, n#1050, xAvg#1051, yAvg#1052, ck#1053, n#1162, avg#1163, m2#1164, n#1066, avg#1067, m2#1068, count#1285L, n#1074, xAvg#1075, yAvg#1076, ck#1077, n#1170, avg#1171, m2#1172, n#1090, avg#1091, m2#1092, count#1286L, n#1098, xAvg#1099, yAvg#1100, ck#1101, n#1178, avg#1179, m2#1180, n#1114, avg#1115, m2#1116]
+Results [46]: [scope#108, count#1287L, count#1288L, n#1030, xAvg#1031, yAvg#1032, ck#1033, n#1159, avg#1160, m2#1161, n#1047, avg#1048, m2#1049, count#1289L, n#1054, xAvg#1055, yAvg#1056, ck#1057, n#1167, avg#1168, m2#1169, n#1071, avg#1072, m2#1073, count#1290L, n#1078, xAvg#1079, yAvg#1080, ck#1081, n#1175, avg#1176, m2#1177, n#1095, avg#1096, m2#1097, count#1291L, n#1102, xAvg#1103, yAvg#1104, ck#1105, n#1183, avg#1184, m2#1185, n#1119, avg#1120, m2#1121]
+
+(43) HashAggregate
+Input [46]: [scope#108, count#1287L, count#1288L, n#1030, xAvg#1031, yAvg#1032, ck#1033, n#1159, avg#1160, m2#1161, n#1047, avg#1048, m2#1049, count#1289L, n#1054, xAvg#1055, yAvg#1056, ck#1057, n#1167, avg#1168, m2#1169, n#1071, avg#1072, m2#1073, count#1290L, n#1078, xAvg#1079, yAvg#1080, ck#1081, n#1175, avg#1176, m2#1177, n#1095, avg#1096, m2#1097, count#1291L, n#1102, xAvg#1103, yAvg#1104, ck#1105, n#1183, avg#1184, m2#1185, n#1119, avg#1120, m2#1121]
+Keys [1]: [scope#108]
+Functions [17]: [count(1), count(density#987), covar_pop(cast(income#937L as double), density#987), stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END), stddev_pop(density#987), count(price#988), covar_pop(cast(income#937L as double), price#988), stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END), stddev_pop(price#988), count(hours#989), covar_pop(cast(income#937L as double), hours#989), stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END), stddev_pop(hours#989), count(stars#990), covar_pop(cast(income#937L as double), stars#990), stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END), stddev_pop(stars#990)]
+Aggregate Attributes [17]: [count(1)#61L, count(density#987)#109L, covar_pop(cast(income#937L as double), density#987)#118, stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END)#127, stddev_pop(density#987)#136, count(price#988)#137L, covar_pop(cast(income#937L as double), price#988)#146, stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END)#155, stddev_pop(price#988)#164, count(hours#989)#165L, covar_pop(cast(income#937L as double), hours#989)#174, stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END)#183, stddev_pop(hours#989)#192, count(stars#990)#193L, covar_pop(cast(income#937L as double), stars#990)#202, stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END)#211, stddev_pop(stars#990)#220]
+Results [10]: [scope#108, count(1)#61L AS n_zips#27L, count(density#987)#109L AS n_density#28L, (covar_pop(cast(income#937L as double), density#987)#118 / (stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END)#127 * stddev_pop(density#987)#136)) AS r_density#29, count(price#988)#137L AS n_price#30L, (covar_pop(cast(income#937L as double), price#988)#146 / (stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END)#155 * stddev_pop(price#988)#164)) AS r_price#31, count(hours#989)#165L AS n_hours#32L, (covar_pop(cast(income#937L as double), hours#989)#174 / (stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END)#183 * stddev_pop(hours#989)#192)) AS r_hours#33, count(stars#990)#193L AS n_stars#34L, (covar_pop(cast(income#937L as double), stars#990)#202 / (stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END)#211 * stddev_pop(stars#990)#220)) AS r_stars#35]
+
+(44) Sort
+Input [10]: [scope#108, n_zips#27L, n_density#28L, r_density#29, n_price#30L, r_price#31, n_hours#32L, r_hours#33, n_stars#34L, r_stars#35]
+Arguments: [CASE WHEN (scope#108 = all) THEN 0 WHEN (scope#108 = top10) THEN 1 ELSE 2 END ASC NULLS FIRST], true, 0
+
+(45) AdaptiveSparkPlan
+Output [10]: [scope#108, n_zips#27L, n_density#28L, r_density#29, n_price#30L, r_price#31, n_hours#32L, r_hours#33, n_stars#34L, r_stars#35]
+Arguments: isFinalPlan=false
+
+
+
+===== AFTER execution =====
+== Physical Plan ==
+AdaptiveSparkPlan (99)
++- == Final Plan ==
+   ResultQueryStage (58)
+   +- * Sort (57)
+      +- * HashAggregate (56)
+         +- * HashAggregate (55)
+            +- Generate (54)
+               +- * Project (53)
+                  +- Window (52)
+                     +- * Sort (51)
+                        +- Window (50)
+                           +- * Sort (49)
+                              +- ShuffleQueryStage (48), Statistics(sizeInBytes=29.9 KiB, rowCount=478)
+                                 +- Exchange (47)
+                                    +- * Project (46)
+                                       +- * BroadcastHashJoin LeftOuter BuildRight (45)
+                                          :- * Project (20)
+                                          :  +- * BroadcastHashJoin Inner BuildRight (19)
+                                          :     :- * Project (12)
+                                          :     :  +- * Filter (11)
+                                          :     :     +- * HashAggregate (10)
+                                          :     :        +- AQEShuffleRead (9), coalesced
+                                          :     :           +- ShuffleQueryStage (8), Statistics(sizeInBytes=219.7 KiB, rowCount=3.52E+3)
+                                          :     :              +- Exchange (7)
+                                          :     :                 +- * HashAggregate (6)
+                                          :     :                    +- Project (5)
+                                          :     :                       +- * Project (4)
+                                          :     :                          +- * Filter (3)
+                                          :     :                             +- * ColumnarToRow (2)
+                                          :     :                                +- Scan parquet  (1)
+                                          :     +- BroadcastQueryStage (18), Statistics(sizeInBytes=5.0 MiB, rowCount=3.06E+4)
+                                          :        +- BroadcastExchange (17)
+                                          :           +- * Project (16)
+                                          :              +- * Filter (15)
+                                          :                 +- * ColumnarToRow (14)
+                                          :                    +- Scan parquet  (13)
+                                          +- BroadcastQueryStage (44), Statistics(sizeInBytes=4.0 MiB, rowCount=837)
+                                             +- BroadcastExchange (43)
+                                                +- * HashAggregate (42)
+                                                   +- AQEShuffleRead (41), coalesced
+                                                      +- ShuffleQueryStage (40), Statistics(sizeInBytes=112.1 KiB, rowCount=2.87E+3)
+                                                         +- Exchange (39)
+                                                            +- * HashAggregate (38)
+                                                               +- * Project (37)
+                                                                  +- * BroadcastHashJoin Inner BuildLeft (36)
+                                                                     :- BroadcastQueryStage (26), Statistics(sizeInBytes=6.0 MiB, rowCount=3.33E+4)
+                                                                     :  +- BroadcastExchange (25)
+                                                                     :     +- * Project (24)
+                                                                     :        +- * Filter (23)
+                                                                     :           +- * ColumnarToRow (22)
+                                                                     :              +- Scan parquet  (21)
+                                                                     +- * HashAggregate (35)
+                                                                        +- AQEShuffleRead (34), coalesced
+                                                                           +- ShuffleQueryStage (33), Statistics(sizeInBytes=17.7 MiB, rowCount=3.32E+5)
+                                                                              +- Exchange (32)
+                                                                                 +- * HashAggregate (31)
+                                                                                    +- * Project (30)
+                                                                                       +- * Filter (29)
+                                                                                          +- * ColumnarToRow (28)
+                                                                                             +- Scan parquet  (27)
++- == Initial Plan ==
+   Sort (98)
+   +- HashAggregate (97)
+      +- HashAggregate (96)
+         +- Generate (95)
+            +- Project (94)
+               +- Window (93)
+                  +- Sort (92)
+                     +- Window (91)
+                        +- Sort (90)
+                           +- Exchange (89)
+                              +- Project (88)
+                                 +- SortMergeJoin LeftOuter (87)
+                                    :- Sort (72)
+                                    :  +- Project (71)
+                                    :     +- BroadcastHashJoin Inner BuildRight (70)
+                                    :        :- Project (66)
+                                    :        :  +- Filter (65)
+                                    :        :     +- HashAggregate (64)
+                                    :        :        +- Exchange (63)
+                                    :        :           +- HashAggregate (62)
+                                    :        :              +- Project (61)
+                                    :        :                 +- Project (60)
+                                    :        :                    +- Filter (59)
+                                    :        :                       +- Scan parquet  (1)
+                                    :        +- BroadcastExchange (69)
+                                    :           +- Project (68)
+                                    :              +- Filter (67)
+                                    :                 +- Scan parquet  (13)
+                                    +- Sort (86)
+                                       +- HashAggregate (85)
+                                          +- Exchange (84)
+                                             +- HashAggregate (83)
+                                                +- Project (82)
+                                                   +- BroadcastHashJoin Inner BuildLeft (81)
+                                                      :- BroadcastExchange (75)
+                                                      :  +- Project (74)
+                                                      :     +- Filter (73)
+                                                      :        +- Scan parquet  (21)
+                                                      +- HashAggregate (80)
+                                                         +- Exchange (79)
+                                                            +- HashAggregate (78)
+                                                               +- Project (77)
+                                                                  +- Filter (76)
+                                                                     +- Scan parquet  (27)
+
+
+(1) Scan parquet 
+Output [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/business]
+PushedFilters: [IsNotNull(is_open), IsNotNull(categories), StringContains(categories,Restaurants)]
+ReadSchema: struct<postal_code:string,is_open:bigint,attributes:string,categories:string,hours:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+
+(3) Filter [codegen id : 1]
+Input [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+Condition : ((((isnotnull(is_open#911L) AND isnotnull(categories#913)) AND (try_cast(is_open#911L as int) = 1)) AND Contains(categories#913, Restaurants)) AND RLIKE(trim(postal_code#906, None), ^[0-9]{5}$))
+
+(4) Project [codegen id : 1]
+Output [3]: [trim(postal_code#906, None) AS pc#915, static_invoke(VariantExpressionEvalUtils.parseJson(attributes#912, false, false, true)) AS attr#916, static_invoke(VariantExpressionEvalUtils.parseJson(hours#914, false, false, true)) AS hrs#917]
+Input [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+
+(5) Project
+Output [3]: [pc#915, try_cast(try_variant_get(attr#916, $.RestaurantsPriceRange2, StringType, false, Some(Europe/Athens)) as int) AS price_raw#922, CASE WHEN isnull(hrs#917) THEN null ELSE aggregate(transform(array(try_variant_get(hrs#917, $.Monday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Tuesday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Wednesday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Thursday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Friday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Saturday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Sunday, StringType, false, Some(Europe/Athens))), lambdafunction(coalesce((cast(CASE WHEN (((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) <= ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) THEN ((((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) + 1440) - ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) ELSE (((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) - ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) END as double) / 60.0), 0.0), lambda s#63, false)), 0.0, lambdafunction((lambda acc#64 + lambda x#65), lambda acc#64, lambda x#65, false), lambdafunction(lambda id#66, lambda id#66, false)) END AS weekly_hours#923]
+Input [3]: [pc#915, attr#916, hrs#917]
+
+(6) HashAggregate [codegen id : 2]
+Input [3]: [pc#915, price_raw#922, weekly_hours#923]
+Keys [1]: [pc#915]
+Functions [3]: [partial_count(1), partial_avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END), partial_avg(weekly_hours#923)]
+Aggregate Attributes [5]: [count#1292L, sum#1293, count#1294L, sum#1295, count#1296L]
+Results [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+
+(7) Exchange
+Input [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Arguments: hashpartitioning(pc#915, 200), ENSURE_REQUIREMENTS, [plan_id=239]
+
+(8) ShuffleQueryStage
+Output [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Arguments: 0
+
+(9) AQEShuffleRead
+Input [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Arguments: coalesced
+
+(10) HashAggregate [codegen id : 8]
+Input [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Keys [1]: [pc#915]
+Functions [3]: [count(1), avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END), avg(weekly_hours#923)]
+Aggregate Attributes [3]: [count(1)#56L, avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END)#75, avg(weekly_hours#923)#76]
+Results [4]: [pc#915, count(1)#56L AS _aggregateexpression#924L, avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END)#75 AS _aggregateexpression#925, avg(weekly_hours#923)#76 AS _aggregateexpression#926]
+
+(11) Filter [codegen id : 8]
+Input [4]: [pc#915, _aggregateexpression#924L, _aggregateexpression#925, _aggregateexpression#926]
+Condition : (_aggregateexpression#924L >= 20)
+
+(12) Project [codegen id : 8]
+Output [4]: [pc#915, _aggregateexpression#924L AS n_rest#931L, _aggregateexpression#925 AS avg_price#932, _aggregateexpression#926 AS avg_hours#933]
+Input [4]: [pc#915, _aggregateexpression#924L, _aggregateexpression#925, _aggregateexpression#926]
+
+(13) Scan parquet 
+Output [3]: [zcta#934, median_household_income#935L, population#936L]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/acs]
+PushedFilters: [IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0), IsNotNull(zcta)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(14) ColumnarToRow [codegen id : 3]
+Input [3]: [zcta#934, median_household_income#935L, population#936L]
+
+(15) Filter [codegen id : 3]
+Input [3]: [zcta#934, median_household_income#935L, population#936L]
+Condition : (((((isnotnull(median_household_income#935L) AND isnotnull(population#936L)) AND (median_household_income#935L >= 0)) AND (population#936L > 0)) AND RLIKE(zcta#934, ^[0-9]{5}$)) AND isnotnull(zcta#934))
+
+(16) Project [codegen id : 3]
+Output [3]: [zcta#934, median_household_income#935L AS income#937L, population#936L]
+Input [3]: [zcta#934, median_household_income#935L, population#936L]
+
+(17) BroadcastExchange
+Input [3]: [zcta#934, income#937L, population#936L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=268]
+
+(18) BroadcastQueryStage
+Output [3]: [zcta#934, income#937L, population#936L]
+Arguments: 1
+
+(19) BroadcastHashJoin [codegen id : 8]
+Left keys [1]: [pc#915]
+Right keys [1]: [zcta#934]
+Join type: Inner
+Join condition: None
+
+(20) Project [codegen id : 8]
+Output [6]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L]
+Input [7]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, zcta#934, income#937L, population#936L]
+
+(21) Scan parquet 
+Output [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/business]
+PushedFilters: [IsNotNull(is_open), IsNotNull(categories), StringContains(categories,Restaurants), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:bigint,categories:string>
+
+(22) ColumnarToRow [codegen id : 4]
+Input [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+
+(23) Filter [codegen id : 4]
+Input [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+Condition : (((((isnotnull(is_open#948L) AND isnotnull(categories#950)) AND (try_cast(is_open#948L as int) = 1)) AND Contains(categories#950, Restaurants)) AND RLIKE(trim(postal_code#943, None), ^[0-9]{5}$)) AND isnotnull(business_id#938))
+
+(24) Project [codegen id : 4]
+Output [2]: [business_id#938, trim(postal_code#943, None) AS pc#958]
+Input [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+
+(25) BroadcastExchange
+Input [2]: [business_id#938, pc#958]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=290]
+
+(26) BroadcastQueryStage
+Output [2]: [business_id#938, pc#958]
+Arguments: 2
+
+(27) Scan parquet 
+Output [3]: [business_id#963, stars#964, year#970]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/review]
+PartitionFilters: [isnotnull(year#970), (year#970 >= 2017), (year#970 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(28) ColumnarToRow [codegen id : 5]
+Input [3]: [business_id#963, stars#964, year#970]
+
+(29) Filter [codegen id : 5]
+Input [3]: [business_id#963, stars#964, year#970]
+Condition : isnotnull(business_id#963)
+
+(30) Project [codegen id : 5]
+Output [2]: [business_id#963, stars#964]
+Input [3]: [business_id#963, stars#964, year#970]
+
+(31) HashAggregate [codegen id : 5]
+Input [2]: [business_id#963, stars#964]
+Keys [1]: [business_id#963]
+Functions [2]: [partial_sum(stars#964), partial_count(1)]
+Aggregate Attributes [2]: [sum#1306, count#1307L]
+Results [3]: [business_id#963, sum#1308, count#1309L]
+
+(32) Exchange
+Input [3]: [business_id#963, sum#1308, count#1309L]
+Arguments: hashpartitioning(business_id#963, 200), ENSURE_REQUIREMENTS, [plan_id=311]
+
+(33) ShuffleQueryStage
+Output [3]: [business_id#963, sum#1308, count#1309L]
+Arguments: 3
+
+(34) AQEShuffleRead
+Input [3]: [business_id#963, sum#1308, count#1309L]
+Arguments: coalesced
+
+(35) HashAggregate
+Input [3]: [business_id#963, sum#1308, count#1309L]
+Keys [1]: [business_id#963]
+Functions [2]: [sum(stars#964), count(1)]
+Aggregate Attributes [2]: [sum(stars#964)#62, count(1)#58L]
+Results [3]: [business_id#963, sum(stars#964)#62 AS s#971, count(1)#58L AS c#972L]
+
+(36) BroadcastHashJoin [codegen id : 6]
+Left keys [1]: [business_id#938]
+Right keys [1]: [business_id#963]
+Join type: Inner
+Join condition: None
+
+(37) Project [codegen id : 6]
+Output [3]: [pc#958, s#971, c#972L]
+Input [5]: [business_id#938, pc#958, business_id#963, s#971, c#972L]
+
+(38) HashAggregate [codegen id : 6]
+Input [3]: [pc#958, s#971, c#972L]
+Keys [1]: [pc#958]
+Functions [2]: [partial_sum(s#971), partial_sum(c#972L)]
+Aggregate Attributes [2]: [sum#1302, sum#1303L]
+Results [3]: [pc#958, sum#1304, sum#1305L]
+
+(39) Exchange
+Input [3]: [pc#958, sum#1304, sum#1305L]
+Arguments: hashpartitioning(pc#958, 200), ENSURE_REQUIREMENTS, [plan_id=615]
+
+(40) ShuffleQueryStage
+Output [3]: [pc#958, sum#1304, sum#1305L]
+Arguments: 4
+
+(41) AQEShuffleRead
+Input [3]: [pc#958, sum#1304, sum#1305L]
+Arguments: coalesced
+
+(42) HashAggregate [codegen id : 7]
+Input [3]: [pc#958, sum#1304, sum#1305L]
+Keys [1]: [pc#958]
+Functions [2]: [sum(s#971), sum(c#972L)]
+Aggregate Attributes [2]: [sum(s#971)#77, sum(c#972L)#78L]
+Results [2]: [pc#958, (sum(s#971)#77 / cast(sum(c#972L)#78L as double)) AS avg_stars#976]
+
+(43) BroadcastExchange
+Input [2]: [pc#958, avg_stars#976]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=792]
+
+(44) BroadcastQueryStage
+Output [2]: [pc#958, avg_stars#976]
+Arguments: 5
+
+(45) BroadcastHashJoin [codegen id : 8]
+Left keys [1]: [pc#915]
+Right keys [1]: [pc#958]
+Join type: LeftOuter
+Join condition: None
+
+(46) Project [codegen id : 8]
+Output [6]: [pc#915 AS zcta#983, income#937L, (cast((n_rest#931L * 1000) as double) / cast(population#936L as double)) AS density#987, avg_price#932 AS price#988, avg_hours#933 AS hours#989, avg_stars#976 AS stars#990]
+Input [8]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L, pc#958, avg_stars#976]
+
+(47) Exchange
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=891]
+
+(48) ShuffleQueryStage
+Output [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: 6
+
+(49) Sort [codegen id : 9]
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: [income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST], false, 0
+
+(50) Window
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: [row_number() windowspecdefinition(income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn_top#992], [income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST]
+
+(51) Sort [codegen id : 10]
+Input [7]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992]
+Arguments: [income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST], false, 0
+
+(52) Window
+Input [7]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992]
+Arguments: [row_number() windowspecdefinition(income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn_bot#993], [income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST]
+
+(53) Project [codegen id : 11]
+Output [7]: [income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+Input [8]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+
+(54) Generate
+Input [7]: [income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+Arguments: explode(knownnotcontainsnull(filter(array(all, CASE WHEN (rn_top#992 <= 10) THEN top10 END, CASE WHEN (rn_bot#993 <= 10) THEN bottom10 END), lambdafunction(isnotnull(lambda arg#107), lambda arg#107, false)))), [income#937L, density#987, price#988, hours#989, stars#990], false, [scope#108]
+
+(55) HashAggregate [codegen id : 12]
+Input [6]: [income#937L, density#987, price#988, hours#989, stars#990, scope#108]
+Keys [1]: [scope#108]
+Functions [17]: [partial_count(1), partial_count(density#987), partial_covar_pop(cast(income#937L as double), density#987), partial_stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END), partial_stddev_pop(density#987), partial_count(price#988), partial_covar_pop(cast(income#937L as double), price#988), partial_stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END), partial_stddev_pop(price#988), partial_count(hours#989), partial_covar_pop(cast(income#937L as double), hours#989), partial_stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END), partial_stddev_pop(hours#989), partial_count(stars#990), partial_covar_pop(cast(income#937L as double), stars#990), partial_stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END), partial_stddev_pop(stars#990)]
+Aggregate Attributes [45]: [count#1282L, count#1283L, n#1026, xAvg#1027, yAvg#1028, ck#1029, n#1154, avg#1155, m2#1156, n#1042, avg#1043, m2#1044, count#1284L, n#1050, xAvg#1051, yAvg#1052, ck#1053, n#1162, avg#1163, m2#1164, n#1066, avg#1067, m2#1068, count#1285L, n#1074, xAvg#1075, yAvg#1076, ck#1077, n#1170, avg#1171, m2#1172, n#1090, avg#1091, m2#1092, count#1286L, n#1098, xAvg#1099, yAvg#1100, ck#1101, n#1178, avg#1179, m2#1180, n#1114, avg#1115, m2#1116]
+Results [46]: [scope#108, count#1287L, count#1288L, n#1030, xAvg#1031, yAvg#1032, ck#1033, n#1159, avg#1160, m2#1161, n#1047, avg#1048, m2#1049, count#1289L, n#1054, xAvg#1055, yAvg#1056, ck#1057, n#1167, avg#1168, m2#1169, n#1071, avg#1072, m2#1073, count#1290L, n#1078, xAvg#1079, yAvg#1080, ck#1081, n#1175, avg#1176, m2#1177, n#1095, avg#1096, m2#1097, count#1291L, n#1102, xAvg#1103, yAvg#1104, ck#1105, n#1183, avg#1184, m2#1185, n#1119, avg#1120, m2#1121]
+
+(56) HashAggregate [codegen id : 12]
+Input [46]: [scope#108, count#1287L, count#1288L, n#1030, xAvg#1031, yAvg#1032, ck#1033, n#1159, avg#1160, m2#1161, n#1047, avg#1048, m2#1049, count#1289L, n#1054, xAvg#1055, yAvg#1056, ck#1057, n#1167, avg#1168, m2#1169, n#1071, avg#1072, m2#1073, count#1290L, n#1078, xAvg#1079, yAvg#1080, ck#1081, n#1175, avg#1176, m2#1177, n#1095, avg#1096, m2#1097, count#1291L, n#1102, xAvg#1103, yAvg#1104, ck#1105, n#1183, avg#1184, m2#1185, n#1119, avg#1120, m2#1121]
+Keys [1]: [scope#108]
+Functions [17]: [count(1), count(density#987), covar_pop(cast(income#937L as double), density#987), stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END), stddev_pop(density#987), count(price#988), covar_pop(cast(income#937L as double), price#988), stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END), stddev_pop(price#988), count(hours#989), covar_pop(cast(income#937L as double), hours#989), stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END), stddev_pop(hours#989), count(stars#990), covar_pop(cast(income#937L as double), stars#990), stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END), stddev_pop(stars#990)]
+Aggregate Attributes [17]: [count(1)#61L, count(density#987)#109L, covar_pop(cast(income#937L as double), density#987)#118, stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END)#127, stddev_pop(density#987)#136, count(price#988)#137L, covar_pop(cast(income#937L as double), price#988)#146, stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END)#155, stddev_pop(price#988)#164, count(hours#989)#165L, covar_pop(cast(income#937L as double), hours#989)#174, stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END)#183, stddev_pop(hours#989)#192, count(stars#990)#193L, covar_pop(cast(income#937L as double), stars#990)#202, stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END)#211, stddev_pop(stars#990)#220]
+Results [10]: [scope#108, count(1)#61L AS n_zips#27L, count(density#987)#109L AS n_density#28L, (covar_pop(cast(income#937L as double), density#987)#118 / (stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END)#127 * stddev_pop(density#987)#136)) AS r_density#29, count(price#988)#137L AS n_price#30L, (covar_pop(cast(income#937L as double), price#988)#146 / (stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END)#155 * stddev_pop(price#988)#164)) AS r_price#31, count(hours#989)#165L AS n_hours#32L, (covar_pop(cast(income#937L as double), hours#989)#174 / (stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END)#183 * stddev_pop(hours#989)#192)) AS r_hours#33, count(stars#990)#193L AS n_stars#34L, (covar_pop(cast(income#937L as double), stars#990)#202 / (stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END)#211 * stddev_pop(stars#990)#220)) AS r_stars#35]
+
+(57) Sort [codegen id : 12]
+Input [10]: [scope#108, n_zips#27L, n_density#28L, r_density#29, n_price#30L, r_price#31, n_hours#32L, r_hours#33, n_stars#34L, r_stars#35]
+Arguments: [CASE WHEN (scope#108 = all) THEN 0 WHEN (scope#108 = top10) THEN 1 ELSE 2 END ASC NULLS FIRST], true, 0
+
+(58) ResultQueryStage
+Output [10]: [scope#108, n_zips#27L, n_density#28L, r_density#29, n_price#30L, r_price#31, n_hours#32L, r_hours#33, n_stars#34L, r_stars#35]
+Arguments: 7
+
+(59) Filter
+Input [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+Condition : ((((isnotnull(is_open#911L) AND isnotnull(categories#913)) AND (try_cast(is_open#911L as int) = 1)) AND Contains(categories#913, Restaurants)) AND RLIKE(trim(postal_code#906, None), ^[0-9]{5}$))
+
+(60) Project
+Output [3]: [trim(postal_code#906, None) AS pc#915, static_invoke(VariantExpressionEvalUtils.parseJson(attributes#912, false, false, true)) AS attr#916, static_invoke(VariantExpressionEvalUtils.parseJson(hours#914, false, false, true)) AS hrs#917]
+Input [5]: [postal_code#906, is_open#911L, attributes#912, categories#913, hours#914]
+
+(61) Project
+Output [3]: [pc#915, try_cast(try_variant_get(attr#916, $.RestaurantsPriceRange2, StringType, false, Some(Europe/Athens)) as int) AS price_raw#922, CASE WHEN isnull(hrs#917) THEN null ELSE aggregate(transform(array(try_variant_get(hrs#917, $.Monday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Tuesday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Wednesday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Thursday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Friday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Saturday, StringType, false, Some(Europe/Athens)), try_variant_get(hrs#917, $.Sunday, StringType, false, Some(Europe/Athens))), lambdafunction(coalesce((cast(CASE WHEN (((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) <= ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) THEN ((((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) + 1440) - ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) ELSE (((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 3) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 4) as int)) - ((try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 1) as int) * 60) + try_cast(regexp_extract(lambda s#63, ^([0-9]+):([0-9]+)-([0-9]+):([0-9]+)$, 2) as int))) END as double) / 60.0), 0.0), lambda s#63, false)), 0.0, lambdafunction((lambda acc#64 + lambda x#65), lambda acc#64, lambda x#65, false), lambdafunction(lambda id#66, lambda id#66, false)) END AS weekly_hours#923]
+Input [3]: [pc#915, attr#916, hrs#917]
+
+(62) HashAggregate
+Input [3]: [pc#915, price_raw#922, weekly_hours#923]
+Keys [1]: [pc#915]
+Functions [3]: [partial_count(1), partial_avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END), partial_avg(weekly_hours#923)]
+Aggregate Attributes [5]: [count#1292L, sum#1293, count#1294L, sum#1295, count#1296L]
+Results [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+
+(63) Exchange
+Input [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Arguments: hashpartitioning(pc#915, 200), ENSURE_REQUIREMENTS, [plan_id=125]
+
+(64) HashAggregate
+Input [6]: [pc#915, count#1297L, sum#1298, count#1299L, sum#1300, count#1301L]
+Keys [1]: [pc#915]
+Functions [3]: [count(1), avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END), avg(weekly_hours#923)]
+Aggregate Attributes [3]: [count(1)#56L, avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END)#75, avg(weekly_hours#923)#76]
+Results [4]: [pc#915, count(1)#56L AS _aggregateexpression#924L, avg(CASE WHEN ((price_raw#922 >= 1) AND (price_raw#922 <= 4)) THEN price_raw#922 END)#75 AS _aggregateexpression#925, avg(weekly_hours#923)#76 AS _aggregateexpression#926]
+
+(65) Filter
+Input [4]: [pc#915, _aggregateexpression#924L, _aggregateexpression#925, _aggregateexpression#926]
+Condition : (_aggregateexpression#924L >= 20)
+
+(66) Project
+Output [4]: [pc#915, _aggregateexpression#924L AS n_rest#931L, _aggregateexpression#925 AS avg_price#932, _aggregateexpression#926 AS avg_hours#933]
+Input [4]: [pc#915, _aggregateexpression#924L, _aggregateexpression#925, _aggregateexpression#926]
+
+(67) Filter
+Input [3]: [zcta#934, median_household_income#935L, population#936L]
+Condition : (((((isnotnull(median_household_income#935L) AND isnotnull(population#936L)) AND (median_household_income#935L >= 0)) AND (population#936L > 0)) AND RLIKE(zcta#934, ^[0-9]{5}$)) AND isnotnull(zcta#934))
+
+(68) Project
+Output [3]: [zcta#934, median_household_income#935L AS income#937L, population#936L]
+Input [3]: [zcta#934, median_household_income#935L, population#936L]
+
+(69) BroadcastExchange
+Input [3]: [zcta#934, income#937L, population#936L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=130]
+
+(70) BroadcastHashJoin
+Left keys [1]: [pc#915]
+Right keys [1]: [zcta#934]
+Join type: Inner
+Join condition: None
+
+(71) Project
+Output [6]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L]
+Input [7]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, zcta#934, income#937L, population#936L]
+
+(72) Sort
+Input [6]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L]
+Arguments: [pc#915 ASC NULLS FIRST], false, 0
+
+(73) Filter
+Input [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+Condition : (((((isnotnull(is_open#948L) AND isnotnull(categories#950)) AND (try_cast(is_open#948L as int) = 1)) AND Contains(categories#950, Restaurants)) AND RLIKE(trim(postal_code#943, None), ^[0-9]{5}$)) AND isnotnull(business_id#938))
+
+(74) Project
+Output [2]: [business_id#938, trim(postal_code#943, None) AS pc#958]
+Input [4]: [business_id#938, postal_code#943, is_open#948L, categories#950]
+
+(75) BroadcastExchange
+Input [2]: [business_id#938, pc#958]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=136]
+
+(76) Filter
+Input [3]: [business_id#963, stars#964, year#970]
+Condition : isnotnull(business_id#963)
+
+(77) Project
+Output [2]: [business_id#963, stars#964]
+Input [3]: [business_id#963, stars#964, year#970]
+
+(78) HashAggregate
+Input [2]: [business_id#963, stars#964]
+Keys [1]: [business_id#963]
+Functions [2]: [partial_sum(stars#964), partial_count(1)]
+Aggregate Attributes [2]: [sum#1306, count#1307L]
+Results [3]: [business_id#963, sum#1308, count#1309L]
+
+(79) Exchange
+Input [3]: [business_id#963, sum#1308, count#1309L]
+Arguments: hashpartitioning(business_id#963, 200), ENSURE_REQUIREMENTS, [plan_id=133]
+
+(80) HashAggregate
+Input [3]: [business_id#963, sum#1308, count#1309L]
+Keys [1]: [business_id#963]
+Functions [2]: [sum(stars#964), count(1)]
+Aggregate Attributes [2]: [sum(stars#964)#62, count(1)#58L]
+Results [3]: [business_id#963, sum(stars#964)#62 AS s#971, count(1)#58L AS c#972L]
+
+(81) BroadcastHashJoin
+Left keys [1]: [business_id#938]
+Right keys [1]: [business_id#963]
+Join type: Inner
+Join condition: None
+
+(82) Project
+Output [3]: [pc#958, s#971, c#972L]
+Input [5]: [business_id#938, pc#958, business_id#963, s#971, c#972L]
+
+(83) HashAggregate
+Input [3]: [pc#958, s#971, c#972L]
+Keys [1]: [pc#958]
+Functions [2]: [partial_sum(s#971), partial_sum(c#972L)]
+Aggregate Attributes [2]: [sum#1302, sum#1303L]
+Results [3]: [pc#958, sum#1304, sum#1305L]
+
+(84) Exchange
+Input [3]: [pc#958, sum#1304, sum#1305L]
+Arguments: hashpartitioning(pc#958, 200), ENSURE_REQUIREMENTS, [plan_id=141]
+
+(85) HashAggregate
+Input [3]: [pc#958, sum#1304, sum#1305L]
+Keys [1]: [pc#958]
+Functions [2]: [sum(s#971), sum(c#972L)]
+Aggregate Attributes [2]: [sum(s#971)#77, sum(c#972L)#78L]
+Results [2]: [pc#958, (sum(s#971)#77 / cast(sum(c#972L)#78L as double)) AS avg_stars#976]
+
+(86) Sort
+Input [2]: [pc#958, avg_stars#976]
+Arguments: [pc#958 ASC NULLS FIRST], false, 0
+
+(87) SortMergeJoin
+Left keys [1]: [pc#915]
+Right keys [1]: [pc#958]
+Join type: LeftOuter
+Join condition: None
+
+(88) Project
+Output [6]: [pc#915 AS zcta#983, income#937L, (cast((n_rest#931L * 1000) as double) / cast(population#936L as double)) AS density#987, avg_price#932 AS price#988, avg_hours#933 AS hours#989, avg_stars#976 AS stars#990]
+Input [8]: [pc#915, n_rest#931L, avg_price#932, avg_hours#933, income#937L, population#936L, pc#958, avg_stars#976]
+
+(89) Exchange
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=150]
+
+(90) Sort
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: [income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST], false, 0
+
+(91) Window
+Input [6]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990]
+Arguments: [row_number() windowspecdefinition(income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn_top#992], [income#937L DESC NULLS LAST, zcta#983 ASC NULLS FIRST]
+
+(92) Sort
+Input [7]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992]
+Arguments: [income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST], false, 0
+
+(93) Window
+Input [7]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992]
+Arguments: [row_number() windowspecdefinition(income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn_bot#993], [income#937L ASC NULLS FIRST, zcta#983 ASC NULLS FIRST]
+
+(94) Project
+Output [7]: [income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+Input [8]: [zcta#983, income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+
+(95) Generate
+Input [7]: [income#937L, density#987, price#988, hours#989, stars#990, rn_top#992, rn_bot#993]
+Arguments: explode(knownnotcontainsnull(filter(array(all, CASE WHEN (rn_top#992 <= 10) THEN top10 END, CASE WHEN (rn_bot#993 <= 10) THEN bottom10 END), lambdafunction(isnotnull(lambda arg#107), lambda arg#107, false)))), [income#937L, density#987, price#988, hours#989, stars#990], false, [scope#108]
+
+(96) HashAggregate
+Input [6]: [income#937L, density#987, price#988, hours#989, stars#990, scope#108]
+Keys [1]: [scope#108]
+Functions [17]: [partial_count(1), partial_count(density#987), partial_covar_pop(cast(income#937L as double), density#987), partial_stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END), partial_stddev_pop(density#987), partial_count(price#988), partial_covar_pop(cast(income#937L as double), price#988), partial_stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END), partial_stddev_pop(price#988), partial_count(hours#989), partial_covar_pop(cast(income#937L as double), hours#989), partial_stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END), partial_stddev_pop(hours#989), partial_count(stars#990), partial_covar_pop(cast(income#937L as double), stars#990), partial_stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END), partial_stddev_pop(stars#990)]
+Aggregate Attributes [45]: [count#1282L, count#1283L, n#1026, xAvg#1027, yAvg#1028, ck#1029, n#1154, avg#1155, m2#1156, n#1042, avg#1043, m2#1044, count#1284L, n#1050, xAvg#1051, yAvg#1052, ck#1053, n#1162, avg#1163, m2#1164, n#1066, avg#1067, m2#1068, count#1285L, n#1074, xAvg#1075, yAvg#1076, ck#1077, n#1170, avg#1171, m2#1172, n#1090, avg#1091, m2#1092, count#1286L, n#1098, xAvg#1099, yAvg#1100, ck#1101, n#1178, avg#1179, m2#1180, n#1114, avg#1115, m2#1116]
+Results [46]: [scope#108, count#1287L, count#1288L, n#1030, xAvg#1031, yAvg#1032, ck#1033, n#1159, avg#1160, m2#1161, n#1047, avg#1048, m2#1049, count#1289L, n#1054, xAvg#1055, yAvg#1056, ck#1057, n#1167, avg#1168, m2#1169, n#1071, avg#1072, m2#1073, count#1290L, n#1078, xAvg#1079, yAvg#1080, ck#1081, n#1175, avg#1176, m2#1177, n#1095, avg#1096, m2#1097, count#1291L, n#1102, xAvg#1103, yAvg#1104, ck#1105, n#1183, avg#1184, m2#1185, n#1119, avg#1120, m2#1121]
+
+(97) HashAggregate
+Input [46]: [scope#108, count#1287L, count#1288L, n#1030, xAvg#1031, yAvg#1032, ck#1033, n#1159, avg#1160, m2#1161, n#1047, avg#1048, m2#1049, count#1289L, n#1054, xAvg#1055, yAvg#1056, ck#1057, n#1167, avg#1168, m2#1169, n#1071, avg#1072, m2#1073, count#1290L, n#1078, xAvg#1079, yAvg#1080, ck#1081, n#1175, avg#1176, m2#1177, n#1095, avg#1096, m2#1097, count#1291L, n#1102, xAvg#1103, yAvg#1104, ck#1105, n#1183, avg#1184, m2#1185, n#1119, avg#1120, m2#1121]
+Keys [1]: [scope#108]
+Functions [17]: [count(1), count(density#987), covar_pop(cast(income#937L as double), density#987), stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END), stddev_pop(density#987), count(price#988), covar_pop(cast(income#937L as double), price#988), stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END), stddev_pop(price#988), count(hours#989), covar_pop(cast(income#937L as double), hours#989), stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END), stddev_pop(hours#989), count(stars#990), covar_pop(cast(income#937L as double), stars#990), stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END), stddev_pop(stars#990)]
+Aggregate Attributes [17]: [count(1)#61L, count(density#987)#109L, covar_pop(cast(income#937L as double), density#987)#118, stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END)#127, stddev_pop(density#987)#136, count(price#988)#137L, covar_pop(cast(income#937L as double), price#988)#146, stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END)#155, stddev_pop(price#988)#164, count(hours#989)#165L, covar_pop(cast(income#937L as double), hours#989)#174, stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END)#183, stddev_pop(hours#989)#192, count(stars#990)#193L, covar_pop(cast(income#937L as double), stars#990)#202, stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END)#211, stddev_pop(stars#990)#220]
+Results [10]: [scope#108, count(1)#61L AS n_zips#27L, count(density#987)#109L AS n_density#28L, (covar_pop(cast(income#937L as double), density#987)#118 / (stddev_pop(CASE WHEN isnotnull(density#987) THEN cast(income#937L as double) END)#127 * stddev_pop(density#987)#136)) AS r_density#29, count(price#988)#137L AS n_price#30L, (covar_pop(cast(income#937L as double), price#988)#146 / (stddev_pop(CASE WHEN isnotnull(price#988) THEN cast(income#937L as double) END)#155 * stddev_pop(price#988)#164)) AS r_price#31, count(hours#989)#165L AS n_hours#32L, (covar_pop(cast(income#937L as double), hours#989)#174 / (stddev_pop(CASE WHEN isnotnull(hours#989) THEN cast(income#937L as double) END)#183 * stddev_pop(hours#989)#192)) AS r_hours#33, count(stars#990)#193L AS n_stars#34L, (covar_pop(cast(income#937L as double), stars#990)#202 / (stddev_pop(CASE WHEN isnotnull(stars#990) THEN cast(income#937L as double) END)#211 * stddev_pop(stars#990)#220)) AS r_stars#35]
+
+(98) Sort
+Input [10]: [scope#108, n_zips#27L, n_density#28L, r_density#29, n_price#30L, r_price#31, n_hours#32L, r_hours#33, n_stars#34L, r_stars#35]
+Arguments: [CASE WHEN (scope#108 = all) THEN 0 WHEN (scope#108 = top10) THEN 1 ELSE 2 END ASC NULLS FIRST], true, 0
+
+(99) AdaptiveSparkPlan
+Output [10]: [scope#108, n_zips#27L, n_density#28L, r_density#29, n_price#30L, r_price#31, n_hours#32L, r_hours#33, n_stars#34L, r_stars#35]
+Arguments: isFinalPlan=true
+
+

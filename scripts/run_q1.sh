@@ -1,7 +1,7 @@
 #!/bin/bash
 # Query 1: 4 executors x (1 core, 2 GB), driver 2 GB. Κάθε επανάληψη = νέα εφαρμογή.
 # Οι επαναλήψεις είναι εξωτερικός βρόχος, ώστε οι διαμορφώσεις να εναλλάσσονται.
-MASTER=spark://192.168.2.25:7077
+MASTER=spark://192.168.2.10:7077
 OPTS="--master $MASTER --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
 CODE=~/advdb/code/10_q1.py
 mkdir -p ~/advdb/results

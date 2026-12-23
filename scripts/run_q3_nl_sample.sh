@@ -1,6 +1,6 @@
 #!/bin/bash
 # Query 3 (προαιρετικό): SHUFFLE_REPLICATE_NL σε δείγμα 0,1% (και των δύο πινάκων)
-MASTER_IP=192.168.2.25
+MASTER_IP=192.168.2.10
 OPTS="--master spark://$MASTER_IP:7077 --executor-cores 1 --executor-memory 2g --total-executor-cores 4 --driver-memory 2g"
 workers() { curl -s http://$MASTER_IP:8080/json/ | python3 -c 'import sys,json; print(json.load(sys.stdin)["aliveworkers"])' 2>/dev/null; }
 for r in 1 2 3; do
