@@ -1,0 +1,33 @@
+rep=0 variant=nb_pizza
+rep=0 variant=ob_pizza
+rep=0 variant=nb_alpha
+rep=0 variant=nb_beta
+rep=1 variant=nb_pizza
+rep=1 variant=ob_pizza
+rep=1 variant=nb_alpha
+rep=1 variant=nb_beta
+rep=2 variant=nb_pizza
+rep=2 variant=ob_pizza
+rep=2 variant=nb_alpha
+rep=2 variant=nb_beta
+rep=3 variant=nb_pizza
+rep=3 variant=ob_pizza
+rep=3 variant=nb_alpha
+rep=3 variant=nb_beta
+ALL_DONE
+nb_pizza,0,8.20,10,OK
+ob_pizza,0,5.81,10,OK
+nb_alpha,0,8.93,50,OK
+nb_beta,0,10.37,25,OK
+nb_pizza,1,7.69,10,OK
+ob_pizza,1,5.61,10,OK
+nb_alpha,1,9.36,50,OK
+nb_beta,1,11.94,25,OK
+nb_pizza,2,8.18,10,OK
+ob_pizza,2,6.48,10,OK
+nb_alpha,2,9.21,50,OK
+nb_beta,2,11.62,25,OK
+nb_pizza,3,8.72,10,OK
+ob_pizza,3,6.24,10,OK
+nb_alpha,3,10.90,50,OK
+nb_beta,3,12.80,25,OK

@@ -1,0 +1,495 @@
+====================================================================================================
+NEAREST BY, μία λέξη (pizza) - EXTENDED
+====================================================================================================
+--- SQL
+SELECT word, neighbor, sim FROM (
+  SELECT q.word AS word, n.word AS neighbor, vector_cosine_similarity(q.vec, n.vec) AS sim
+  FROM (SELECT word, vec FROM glove WHERE word IN ('pizza')) q
+  JOIN glove n EXACT NEAREST 11 BY SIMILARITY vector_cosine_similarity(q.vec, n.vec))
+WHERE neighbor <> word
+ORDER BY sim DESC, neighbor
+--- PLAN
+== Parsed Logical Plan ==
+'Sort ['sim DESC NULLS LAST, 'neighbor ASC NULLS FIRST], true
++- 'Project ['word, 'neighbor, 'sim]
+   +- 'Filter NOT ('neighbor = 'word)
+      +- 'SubqueryAlias __auto_generated_subquery_name
+         +- 'Project ['q.word AS word#16, 'n.word AS neighbor#17, 'vector_cosine_similarity('q.vec, 'n.vec) AS sim#18]
+            +- 'NearestByJoin Inner, false, 11, 'vector_cosine_similarity('q.vec, 'n.vec), NearestBySimilarity
+               :- 'SubqueryAlias q
+               :  +- 'Project ['word, 'vec]
+               :     +- 'Filter 'word IN (pizza)
+               :        +- 'UnresolvedRelation [glove], [], false
+               +- 'SubqueryAlias n
+                  +- 'UnresolvedRelation [glove], [], false
+
+== Analyzed Logical Plan ==
+word: string, neighbor: string, sim: float
+Sort [sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST], true
++- Project [word#16, neighbor#17, sim#18]
+   +- Filter NOT (neighbor#17 = word#16)
+      +- SubqueryAlias __auto_generated_subquery_name
+         +- Project [word#0 AS word#16, word#23 AS neighbor#17, vector_cosine_similarity(vec#1, vec#24) AS sim#18]
+            +- NearestByJoin Inner, false, 11, vector_cosine_similarity(vec#1, vec#24), NearestBySimilarity
+               :- SubqueryAlias q
+               :  +- Project [word#0, vec#1]
+               :     +- Filter word#0 IN (pizza)
+               :        +- SubqueryAlias glove
+               :           +- View (`glove`, [word#0, vec#1])
+               :              +- Relation [word#0,vec#1] parquet
+               +- SubqueryAlias n
+                  +- SubqueryAlias glove
+                     +- View (`glove`, [word#23, vec#24])
+                        +- Relation [word#23,vec#24] parquet
+
+== Optimized Logical Plan ==
+Sort [sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST], true
++- Project [word#0, word#23 AS neighbor#17, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#24, vector_cosine_similarity)) AS sim#18]
+   +- Filter (isnotnull(word#23) AND NOT (word#23 = word#0))
+      +- Generate inline(__nearest_matches__#27), [2], false, [word#23, vec#24]
+         +- Filter ((size(__nearest_matches__#27, false) > 0) AND isnotnull(__nearest_matches__#27))
+            +- Aggregate [__qid#25], [first(word#0, false) AS word#0, first(vec#1, false) AS vec#1, max_by(named_struct(word, word#23, vec, vec#24), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#24, vector_cosine_similarity)), 11, false, 0, 0) AS __nearest_matches__#27]
+               +- Join Inner
+                  :- Project [word#0, vec#1, uuid(Some(2456700775006415881)) AS __qid#25]
+                  :  +- Filter (isnotnull(word#0) AND (word#0 = pizza))
+                  :     +- Relation [word#0,vec#1] parquet
+                  +- Relation [word#23,vec#24] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Sort [sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST], true, 0
+   +- Exchange rangepartitioning(sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=63]
+      +- Project [word#0, word#23 AS neighbor#17, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#24, vector_cosine_similarity)) AS sim#18]
+         +- Filter (isnotnull(word#23) AND NOT (word#23 = word#0))
+            +- Generate inline(__nearest_matches__#27), [word#0, vec#1], false, [word#23, vec#24]
+               +- Filter ((size(__nearest_matches__#27, false) > 0) AND isnotnull(__nearest_matches__#27))
+                  +- SortAggregate(key=[__qid#25], functions=[first(word#0, false), first(vec#1, false), max_by(named_struct(word, word#23, vec, vec#24), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#24, vector_cosine_similarity)), 11, false, 0, 0)], output=[word#0, vec#1, __nearest_matches__#27])
+                     +- Sort [__qid#25 ASC NULLS FIRST], false, 0
+                        +- Exchange hashpartitioning(__qid#25, 200), ENSURE_REQUIREMENTS, [plan_id=55]
+                           +- SortAggregate(key=[__qid#25], functions=[partial_first(word#0, false), partial_first(vec#1, false), partial_max_by(named_struct(word, word#23, vec, vec#24), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#24, vector_cosine_similarity)), 11, false, 0, 0)], output=[__qid#25, first#37, valueSet#38, first#39, valueSet#40, values#41, orderings#42, heapIndices#43])
+                              +- Sort [__qid#25 ASC NULLS FIRST], false, 0
+                                 +- CartesianProduct
+                                    :- Project [word#0, vec#1, uuid(Some(2456700775006415881)) AS __qid#25]
+                                    :  +- Filter (isnotnull(word#0) AND (word#0 = pizza))
+                                    :     +- FileScan parquet [word#0,vec#1] Batched: true, DataFilters: [isnotnull(word#0), (word#0 = pizza)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/leon/advdb/parquet/glove], PartitionFilters: [], PushedFilters: [IsNotNull(word), EqualTo(word,pizza)], ReadSchema: struct<word:string,vec:array<float>>
+                                    +- FileScan parquet [word#23,vec#24] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/leon/advdb/parquet/glove], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<word:string,vec:array<float>>
+
+
+====================================================================================================
+ORDER BY LIMIT, μία λέξη (pizza) - EXTENDED
+====================================================================================================
+--- SQL
+SELECT q.word AS word, n.word AS neighbor, vector_cosine_similarity(q.vec, n.vec) AS sim
+FROM (SELECT word, vec FROM glove WHERE word = 'pizza') q
+CROSS JOIN glove n
+WHERE n.word <> q.word
+ORDER BY sim DESC, neighbor
+LIMIT 10
+--- PLAN
+== Parsed Logical Plan ==
+'GlobalLimit 10
++- 'LocalLimit 10
+   +- 'Sort ['sim DESC NULLS LAST, 'neighbor ASC NULLS FIRST], true
+      +- 'Project ['q.word AS word#44, 'n.word AS neighbor#45, 'vector_cosine_similarity('q.vec, 'n.vec) AS sim#46]
+         +- 'Filter NOT ('n.word = 'q.word)
+            +- 'Join Cross
+               :- 'SubqueryAlias q
+               :  +- 'Project ['word, 'vec]
+               :     +- 'Filter ('word = pizza)
+               :        +- 'UnresolvedRelation [glove], [], false
+               +- 'SubqueryAlias n
+                  +- 'UnresolvedRelation [glove], [], false
+
+== Analyzed Logical Plan ==
+word: string, neighbor: string, sim: float
+GlobalLimit 10
++- LocalLimit 10
+   +- Sort [sim#46 DESC NULLS LAST, neighbor#45 ASC NULLS FIRST], true
+      +- Project [word#0 AS word#44, word#51 AS neighbor#45, vector_cosine_similarity(vec#1, vec#52) AS sim#46]
+         +- Filter NOT (word#51 = word#0)
+            +- Join Cross
+               :- SubqueryAlias q
+               :  +- Project [word#0, vec#1]
+               :     +- Filter (word#0 = pizza)
+               :        +- SubqueryAlias glove
+               :           +- View (`glove`, [word#0, vec#1])
+               :              +- Relation [word#0,vec#1] parquet
+               +- SubqueryAlias n
+                  +- SubqueryAlias glove
+                     +- View (`glove`, [word#51, vec#52])
+                        +- Relation [word#51,vec#52] parquet
+
+== Optimized Logical Plan ==
+GlobalLimit 10
++- LocalLimit 10
+   +- Sort [sim#46 DESC NULLS LAST, neighbor#45 ASC NULLS FIRST], true
+      +- Project [word#0, word#51 AS neighbor#45, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#52, vector_cosine_similarity)) AS sim#46]
+         +- Join Cross, NOT (word#51 = word#0)
+            :- Filter (isnotnull(word#0) AND (word#0 = pizza))
+            :  +- Relation [word#0,vec#1] parquet
+            +- Filter isnotnull(word#51)
+               +- Relation [word#51,vec#52] parquet
+
+== Physical Plan ==
+TakeOrderedAndProject(limit=10, orderBy=[sim#46 DESC NULLS LAST,neighbor#45 ASC NULLS FIRST], output=[word#0,neighbor#45,sim#46])
++- *(3) Project [word#0, word#51 AS neighbor#45, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#52, vector_cosine_similarity)) AS sim#46]
+   +- CartesianProduct NOT (word#51 = word#0)
+      :- *(1) Filter (isnotnull(word#0) AND (word#0 = pizza))
+      :  +- *(1) ColumnarToRow
+      :     +- FileScan parquet [word#0,vec#1] Batched: true, DataFilters: [isnotnull(word#0), (word#0 = pizza)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/leon/advdb/parquet/glove], PartitionFilters: [], PushedFilters: [IsNotNull(word), EqualTo(word,pizza)], ReadSchema: struct<word:string,vec:array<float>>
+      +- *(2) Filter isnotnull(word#51)
+         +- *(2) ColumnarToRow
+            +- FileScan parquet [word#51,vec#52] Batched: true, DataFilters: [isnotnull(word#51)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/leon/advdb/parquet/glove], PartitionFilters: [], PushedFilters: [IsNotNull(word)], ReadSchema: struct<word:string,vec:array<float>>
+
+
+====================================================================================================
+NEAREST BY, (α) με τις 5 λέξεις - FORMATTED
+====================================================================================================
+--- SQL
+SELECT word, neighbor, sim FROM (
+  SELECT q.word AS word, n.word AS neighbor, vector_cosine_similarity(q.vec, n.vec) AS sim
+  FROM (SELECT word, vec FROM glove WHERE word IN ('pizza', 'sushi', 'coffee', 'vegan', 'museum')) q
+  JOIN glove n EXACT NEAREST 11 BY SIMILARITY vector_cosine_similarity(q.vec, n.vec))
+WHERE neighbor <> word
+ORDER BY word, sim DESC, neighbor
+--- PLAN
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- Sort (17)
+   +- Exchange (16)
+      +- Project (15)
+         +- Filter (14)
+            +- Generate (13)
+               +- Filter (12)
+                  +- SortAggregate (11)
+                     +- Sort (10)
+                        +- Exchange (9)
+                           +- SortAggregate (8)
+                              +- Sort (7)
+                                 +- CartesianProduct Inner (6)
+                                    :- Filter (4)
+                                    :  +- Project (3)
+                                    :     +- Filter (2)
+                                    :        +- Scan parquet  (1)
+                                    +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [2]: [word#0, vec#1]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+PushedFilters: [In(word, [coffee,museum,pizza,sushi,vegan])]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(2) Filter
+Input [2]: [word#0, vec#1]
+Condition : word#0 IN (pizza,sushi,coffee,vegan,museum)
+
+(3) Project
+Output [3]: [word#0, vec#1, uuid(Some(-2522504733593162451)) AS __qid#62]
+Input [2]: [word#0, vec#1]
+
+(4) Filter
+Input [3]: [word#0, vec#1, __qid#62]
+Condition : isnotnull(word#0)
+
+(5) Scan parquet 
+Output [2]: [word#60, vec#61]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(6) CartesianProduct
+Join type: Inner
+Join condition: None
+
+(7) Sort
+Input [5]: [word#0, vec#1, __qid#62, word#60, vec#61]
+Arguments: [__qid#62 ASC NULLS FIRST], false, 0
+
+(8) SortAggregate
+Input [5]: [word#0, vec#1, __qid#62, word#60, vec#61]
+Keys [1]: [__qid#62]
+Functions [3]: [partial_first(word#0, false), partial_first(vec#1, false), partial_max_by(named_struct(word, word#60, vec, vec#61), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#61, vector_cosine_similarity)), 11, false, 0, 0)]
+Aggregate Attributes [7]: [first#67, valueSet#68, first#69, valueSet#70, values#71, orderings#72, heapIndices#73]
+Results [8]: [__qid#62, first#74, valueSet#75, first#76, valueSet#77, values#78, orderings#79, heapIndices#80]
+
+(9) Exchange
+Input [8]: [__qid#62, first#74, valueSet#75, first#76, valueSet#77, values#78, orderings#79, heapIndices#80]
+Arguments: hashpartitioning(__qid#62, 200), ENSURE_REQUIREMENTS, [plan_id=176]
+
+(10) Sort
+Input [8]: [__qid#62, first#74, valueSet#75, first#76, valueSet#77, values#78, orderings#79, heapIndices#80]
+Arguments: [__qid#62 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [8]: [__qid#62, first#74, valueSet#75, first#76, valueSet#77, values#78, orderings#79, heapIndices#80]
+Keys [1]: [__qid#62]
+Functions [3]: [first(word#0, false), first(vec#1, false), max_by(named_struct(word, word#60, vec, vec#61), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#61, vector_cosine_similarity)), 11, false, 0, 0)]
+Aggregate Attributes [3]: [first(word#0)()#65, first(vec#1)()#66, max_by(named_struct(word, word#60, vec, vec#61), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#61, vector_cosine_similarity)), 11, false, 0, 0)#63]
+Results [3]: [first(word#0)()#65 AS word#0, first(vec#1)()#66 AS vec#1, max_by(named_struct(word, word#60, vec, vec#61), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#61, vector_cosine_similarity)), 11, false, 0, 0)#63 AS __nearest_matches__#64]
+
+(12) Filter
+Input [3]: [word#0, vec#1, __nearest_matches__#64]
+Condition : ((size(__nearest_matches__#64, false) > 0) AND isnotnull(__nearest_matches__#64))
+
+(13) Generate
+Input [3]: [word#0, vec#1, __nearest_matches__#64]
+Arguments: inline(__nearest_matches__#64), [word#0, vec#1], false, [word#60, vec#61]
+
+(14) Filter
+Input [4]: [word#0, vec#1, word#60, vec#61]
+Condition : (isnotnull(word#60) AND NOT (word#60 = word#0))
+
+(15) Project
+Output [3]: [word#0, word#60 AS neighbor#54, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#61, vector_cosine_similarity)) AS sim#55]
+Input [4]: [word#0, vec#1, word#60, vec#61]
+
+(16) Exchange
+Input [3]: [word#0, neighbor#54, sim#55]
+Arguments: rangepartitioning(word#0 ASC NULLS FIRST, sim#55 DESC NULLS LAST, neighbor#54 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=184]
+
+(17) Sort
+Input [3]: [word#0, neighbor#54, sim#55]
+Arguments: [word#0 ASC NULLS FIRST, sim#55 DESC NULLS LAST, neighbor#54 ASC NULLS FIRST], true, 0
+
+(18) AdaptiveSparkPlan
+Output [3]: [word#0, neighbor#54, sim#55]
+Arguments: isFinalPlan=false
+
+
+
+====================================================================================================
+NEAREST BY, (β) κατηγορίες - FORMATTED
+====================================================================================================
+--- SQL
+WITH cats AS (
+  SELECT trim(c) AS cat, count(DISTINCT business_id) AS n
+  FROM (SELECT business_id, explode(split(categories, ',')) AS c FROM business WHERE categories IS NOT NULL)
+  WHERE trim(c) <> ''
+  GROUP BY trim(c)),
+cw AS (
+  SELECT cat, n, explode(filter(split(lower(cat), '[^a-z]+'), w -> w <> '')) AS word FROM cats),
+catvec AS (
+  SELECT cw.cat AS cat, cw.n AS n, CAST(vector_avg(g.vec) AS ARRAY<FLOAT>) AS vec
+  FROM cw JOIN glove g ON cw.word = g.word
+  GROUP BY cw.cat, cw.n)
+SELECT q.word AS word, c.cat AS category, c.n AS businesses,
+       vector_cosine_similarity(q.vec, c.vec) AS sim
+FROM (SELECT word, vec FROM glove WHERE word IN ('pizza', 'sushi', 'coffee', 'vegan', 'museum')) q
+JOIN catvec c EXACT NEAREST 5 BY SIMILARITY vector_cosine_similarity(q.vec, c.vec)
+--- PLAN
+== Physical Plan ==
+AdaptiveSparkPlan (35)
++- Project (34)
+   +- Generate (33)
+      +- Filter (32)
+         +- SortAggregate (31)
+            +- Sort (30)
+               +- Exchange (29)
+                  +- SortAggregate (28)
+                     +- Sort (27)
+                        +- CartesianProduct Inner (26)
+                           :- Project (3)
+                           :  +- Filter (2)
+                           :     +- Scan parquet  (1)
+                           +- SortAggregate (25)
+                              +- Sort (24)
+                                 +- Exchange (23)
+                                    +- SortAggregate (22)
+                                       +- Sort (21)
+                                          +- Project (20)
+                                             +- BroadcastHashJoin Inner BuildLeft (19)
+                                                :- BroadcastExchange (16)
+                                                :  +- Generate (15)
+                                                :     +- HashAggregate (14)
+                                                :        +- Exchange (13)
+                                                :           +- HashAggregate (12)
+                                                :              +- HashAggregate (11)
+                                                :                 +- Exchange (10)
+                                                :                    +- HashAggregate (9)
+                                                :                       +- Project (8)
+                                                :                          +- Filter (7)
+                                                :                             +- Generate (6)
+                                                :                                +- Filter (5)
+                                                :                                   +- Scan parquet  (4)
+                                                +- Filter (18)
+                                                   +- Scan parquet  (17)
+
+
+(1) Scan parquet 
+Output [2]: [word#96, vec#97]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+PushedFilters: [In(word, [coffee,museum,pizza,sushi,vegan])]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(2) Filter
+Input [2]: [word#96, vec#97]
+Condition : word#96 IN (pizza,sushi,coffee,vegan,museum)
+
+(3) Project
+Output [3]: [word#96, vec#97, uuid(Some(-7913560596496065901)) AS __qid#125]
+Input [2]: [word#96, vec#97]
+
+(4) Scan parquet 
+Output [2]: [business_id#130, categories#142]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/business]
+PushedFilters: [IsNotNull(categories)]
+ReadSchema: struct<business_id:string,categories:string>
+
+(5) Filter
+Input [2]: [business_id#130, categories#142]
+Condition : isnotnull(categories#142)
+
+(6) Generate
+Input [2]: [business_id#130, categories#142]
+Arguments: explode(split(categories#142, ,, -1)), [business_id#130], false, [c#144]
+
+(7) Filter
+Input [2]: [business_id#130, c#144]
+Condition : NOT (trim(c#144, None) = )
+
+(8) Project
+Output [2]: [business_id#130, trim(c#144, None) AS _groupingexpression#145]
+Input [2]: [business_id#130, c#144]
+
+(9) HashAggregate
+Input [2]: [business_id#130, _groupingexpression#145]
+Keys [2]: [_groupingexpression#145, business_id#130]
+Functions: []
+Aggregate Attributes: []
+Results [2]: [_groupingexpression#145, business_id#130]
+
+(10) Exchange
+Input [2]: [_groupingexpression#145, business_id#130]
+Arguments: hashpartitioning(_groupingexpression#145, business_id#130, 200), ENSURE_REQUIREMENTS, [plan_id=301]
+
+(11) HashAggregate
+Input [2]: [_groupingexpression#145, business_id#130]
+Keys [2]: [_groupingexpression#145, business_id#130]
+Functions: []
+Aggregate Attributes: []
+Results [2]: [_groupingexpression#145, business_id#130]
+
+(12) HashAggregate
+Input [2]: [_groupingexpression#145, business_id#130]
+Keys [1]: [_groupingexpression#145]
+Functions [1]: [partial_count(distinct business_id#130)]
+Aggregate Attributes [1]: [count(business_id#130)#99L]
+Results [2]: [_groupingexpression#145, count#169L]
+
+(13) Exchange
+Input [2]: [_groupingexpression#145, count#169L]
+Arguments: hashpartitioning(_groupingexpression#145, 200), ENSURE_REQUIREMENTS, [plan_id=305]
+
+(14) HashAggregate
+Input [2]: [_groupingexpression#145, count#169L]
+Keys [1]: [_groupingexpression#145]
+Functions [1]: [count(distinct business_id#130)]
+Aggregate Attributes [1]: [count(business_id#130)#99L]
+Results [2]: [_groupingexpression#145 AS cat#146, count(business_id#130)#99L AS n#147L]
+
+(15) Generate
+Input [2]: [cat#146, n#147L]
+Arguments: explode(filter(split(lower(cat#146), [^a-z]+, -1), lambdafunction(NOT (lambda w#100 = ), lambda w#100, false))), [cat#146, n#147L], false, [word#148]
+
+(16) BroadcastExchange
+Input [3]: [cat#146, n#147L, word#148]
+Arguments: HashedRelationBroadcastMode(List(input[2, string, false]),false), [plan_id=309]
+
+(17) Scan parquet 
+Output [2]: [word#0, vec#1]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+PushedFilters: [IsNotNull(word)]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(18) Filter
+Input [2]: [word#0, vec#1]
+Condition : isnotnull(word#0)
+
+(19) BroadcastHashJoin
+Left keys [1]: [word#148]
+Right keys [1]: [word#0]
+Join type: Inner
+Join condition: None
+
+(20) Project
+Output [3]: [cat#146, n#147L, vec#1]
+Input [5]: [cat#146, n#147L, word#148, word#0, vec#1]
+
+(21) Sort
+Input [3]: [cat#146, n#147L, vec#1]
+Arguments: [cat#146 ASC NULLS FIRST, n#147L ASC NULLS FIRST], false, 0
+
+(22) SortAggregate
+Input [3]: [cat#146, n#147L, vec#1]
+Keys [2]: [cat#146, n#147L]
+Functions [1]: [partial_vector_avg(vec#1, 0, 0)]
+Aggregate Attributes [2]: [acc#163, count#164L]
+Results [4]: [cat#146, n#147L, acc#165, count#166L]
+
+(23) Exchange
+Input [4]: [cat#146, n#147L, acc#165, count#166L]
+Arguments: hashpartitioning(cat#146, n#147L, 200), ENSURE_REQUIREMENTS, [plan_id=316]
+
+(24) Sort
+Input [4]: [cat#146, n#147L, acc#165, count#166L]
+Arguments: [cat#146 ASC NULLS FIRST, n#147L ASC NULLS FIRST], false, 0
+
+(25) SortAggregate
+Input [4]: [cat#146, n#147L, acc#165, count#166L]
+Keys [2]: [cat#146, n#147L]
+Functions [1]: [vector_avg(vec#1, 0, 0)]
+Aggregate Attributes [1]: [vector_avg(vec#1, 0, 0)#105]
+Results [3]: [cat#146, n#147L, vector_avg(vec#1, 0, 0)#105 AS vec#91]
+
+(26) CartesianProduct
+Join type: Inner
+Join condition: None
+
+(27) Sort
+Input [6]: [word#96, vec#97, __qid#125, cat#146, n#147L, vec#91]
+Arguments: [__qid#125 ASC NULLS FIRST], false, 0
+
+(28) SortAggregate
+Input [6]: [word#96, vec#97, __qid#125, cat#146, n#147L, vec#91]
+Keys [1]: [__qid#125]
+Functions [3]: [partial_first(word#96, false), partial_first(vec#97, false), partial_max_by(named_struct(cat, cat#146, n, n#147L, vec, vec#91), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#97, vec#91, vector_cosine_similarity)), 5, false, 0, 0)]
+Aggregate Attributes [7]: [first#149, valueSet#150, first#151, valueSet#152, values#153, orderings#154, heapIndices#155]
+Results [8]: [__qid#125, first#156, valueSet#157, first#158, valueSet#159, values#160, orderings#161, heapIndices#162]
+
+(29) Exchange
+Input [8]: [__qid#125, first#156, valueSet#157, first#158, valueSet#159, values#160, orderings#161, heapIndices#162]
+Arguments: hashpartitioning(__qid#125, 200), ENSURE_REQUIREMENTS, [plan_id=324]
+
+(30) Sort
+Input [8]: [__qid#125, first#156, valueSet#157, first#158, valueSet#159, values#160, orderings#161, heapIndices#162]
+Arguments: [__qid#125 ASC NULLS FIRST], false, 0
+
+(31) SortAggregate
+Input [8]: [__qid#125, first#156, valueSet#157, first#158, valueSet#159, values#160, orderings#161, heapIndices#162]
+Keys [1]: [__qid#125]
+Functions [3]: [first(word#96, false), first(vec#97, false), max_by(named_struct(cat, cat#146, n, n#147L, vec, vec#91), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#97, vec#91, vector_cosine_similarity)), 5, false, 0, 0)]
+Aggregate Attributes [3]: [first(word#96)()#128, first(vec#97)()#129, max_by(named_struct(cat, cat#146, n, n#147L, vec, vec#91), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#97, vec#91, vector_cosine_similarity)), 5, false, 0, 0)#126]
+Results [3]: [first(word#96)()#128 AS word#96, first(vec#97)()#129 AS vec#97, max_by(named_struct(cat, cat#146, n, n#147L, vec, vec#91), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#97, vec#91, vector_cosine_similarity)), 5, false, 0, 0)#126 AS __nearest_matches__#127]
+
+(32) Filter
+Input [3]: [word#96, vec#97, __nearest_matches__#127]
+Condition : ((size(__nearest_matches__#127, false) > 0) AND isnotnull(__nearest_matches__#127))
+
+(33) Generate
+Input [3]: [word#96, vec#97, __nearest_matches__#127]
+Arguments: inline(__nearest_matches__#127), [word#96, vec#97], false, [cat#89, n#90L, vec#91]
+
+(34) Project
+Output [4]: [word#96, cat#89 AS category#82, n#90L AS businesses#83L, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#97, vec#91, vector_cosine_similarity)) AS sim#84]
+Input [5]: [word#96, vec#97, cat#89, n#90L, vec#91]
+
+(35) AdaptiveSparkPlan
+Output [4]: [word#96, category#82, businesses#83L, sim#84]
+Arguments: isFinalPlan=false
+
+

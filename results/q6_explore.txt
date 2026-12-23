@@ -1,0 +1,108 @@
+--- glove schema
+    word | vec      [0.17 s, 0 rows]
+--- GloVe: πλήθος, μοναδικές λέξεις, διαστάσεις, μηδενικά διανύσματα
+    n | n_distinct | null_word | null_vec | min_dim | max_dim | zero_norm      [9.36 s, 1 rows]
+    400000 | 400000 | 0 | 0 | 100 | 100 | 0
+--- Οι λέξεις του (α) στο λεξιλόγιο
+    word | dim      [1.34 s, 5 rows]
+    coffee | 100
+    museum | 100
+    pizza | 100
+    sushi | 100
+    vegan | 100
+--- GloVe: λέξεις μόνο a-z / άλλες (σημεία στίξης, αριθμοί)
+    alpha_only | other      [0.77 s, 1 rows]
+    317756 | 82244
+--- business.categories: null, κενά, μη-ASCII
+    n_business | null_categories | empty_categories | non_ascii      [0.54 s, 1 rows]
+    150346 | 103 | 0 | 0
+--- Κατηγορίες: πλήθος, αναθέσεις, κενές, μη-ASCII, με χαρακτήρες εκτός γραμμάτων/κενού
+    n_categories | empty | total_assignments | non_ascii | has_nonletter      [1.35 s, 1 rows]
+    1311 | 0 | 668592 | 0 | 141
+--- Οι 12 συχνότερες κατηγορίες
+    cat | n      [0.70 s, 12 rows]
+    Restaurants | 52268
+    Food | 27781
+    Shopping | 24395
+    Home Services | 14356
+    Beauty & Spas | 14292
+    Nightlife | 12281
+    Health & Medical | 11890
+    Local Services | 11198
+    Bars | 11065
+    Automotive | 10773
+    Event Planning & Services | 9895
+    Sandwiches | 8366
+--- Κατηγορίες με χαρακτήρες εκτός γραμμάτων/κενού (15 συχνότερες)
+    cat | n      [0.84 s, 15 rows]
+    Beauty & Spas | 14292
+    Health & Medical | 11890
+    Event Planning & Services | 9895
+    American (Traditional) | 8139
+    Coffee & Tea | 6703
+    Breakfast & Brunch | 6239
+    American (New) | 6097
+    Hotels & Travel | 5857
+    Home & Garden | 5799
+    Arts & Entertainment | 5434
+    Fitness & Instruction | 3293
+    Ice Cream & Frozen Yogurt | 2657
+    Venues & Event Spaces | 2480
+    Wine & Spirits | 2413
+    Women's Clothing | 2184
+--- Πιθανά θραύσματα από κόμμα μέσα σε όνομα κατηγορίας (π.χ. Wine & Spirits)
+    cat | n      [0.69 s, 2 rows]
+    Beer | 2413
+    Wine & Spirits | 2413
+--- Κατηγορίες χωρίς διάνυσμα, διαχωρισμός με ASCII [^a-z]+
+    n_categories | no_words | words_none_in_vocab | no_vector | businesses_in_those_categories      [2.84 s, 1 rows]
+    1311 | 0 | 32 | 32 | 2587
+--- Κατηγορίες χωρίς διάνυσμα, διαχωρισμός με Unicode [^\p{L}]+
+    n_categories | no_words | words_none_in_vocab | no_vector | businesses_in_those_categories      [3.30 s, 1 rows]
+    1311 | 0 | 32 | 32 | 2587
+--- Παραδείγματα κατηγοριών χωρίς διάνυσμα (ASCII), 15 συχνότερες
+    cat | n      [2.59 s, 15 rows]
+    Endodontists | 706
+    Gastropubs | 513
+    Periodontists | 464
+    Signmaking | 204
+    Creperies | 165
+    Paddleboarding | 98
+    Donairs | 85
+    Macarons | 53
+    Estheticians | 48
+    Prosthodontists | 41
+    & Probates | 38
+    Eatertainment | 28
+    Poutineries | 26
+    Cideries | 25
+    Halotherapy | 23
+--- vector_avg: δοκιμή στην κατηγορία «Coffee & Tea»
+    cat | n_words | dim      [2.17 s, 1 rows]
+    Coffee & Tea | 2 | 100
+--- NEAREST BY: 11 πλησιέστεροι της «pizza» (το πρώτο είναι η ίδια)
+    word | neighbor | sim      [4.30 s, 11 rows]
+    pizza | pizza | 1.000000
+    pizza | sandwich | 0.748848
+    pizza | sandwiches | 0.722185
+    pizza | bread | 0.700668
+    pizza | pizzas | 0.700450
+    pizza | burger | 0.697760
+    pizza | snack | 0.684010
+    pizza | taco | 0.678828
+    pizza | pie | 0.677692
+    pizza | chicken | 0.671467
+    pizza | burgers | 0.669032
+--- ORDER BY ... LIMIT: 11 πλησιέστεροι της «pizza»
+    word | neighbor | sim      [2.56 s, 11 rows]
+    pizza | pizza | 1.000000
+    pizza | sandwich | 0.748848
+    pizza | sandwiches | 0.722185
+    pizza | bread | 0.700668
+    pizza | pizzas | 0.700450
+    pizza | burger | 0.697760
+    pizza | snack | 0.684010
+    pizza | taco | 0.678828
+    pizza | pie | 0.677692
+    pizza | chicken | 0.671467
+    pizza | burgers | 0.669032

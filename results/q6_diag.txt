@@ -1,0 +1,45 @@
+--- (α) σύγκριση NEAREST BY με ORDER BY LIMIT, ανά λέξη
+pizza: rows nb=10 ob=10 same_neighbors_same_order=True max_abs_sim_diff=0.00e+00
+sushi: rows nb=10 ob=10 same_neighbors_same_order=True max_abs_sim_diff=0.00e+00
+coffee: rows nb=10 ob=10 same_neighbors_same_order=True max_abs_sim_diff=0.00e+00
+vegan: rows nb=10 ob=10 same_neighbors_same_order=True max_abs_sim_diff=0.00e+00
+museum: rows nb=10 ob=10 same_neighbors_same_order=True max_abs_sim_diff=0.00e+00
+--- (β) κατηγορίες και διανύσματα
+categories_total=1311 with_vector=1279 without_vector=32
+business_category_pairs_in_uncovered=2587
+businesses_with_categories=150243 with_at_least_one_uncovered_category=2376 with_all_categories_uncovered=0
+businesses_with_null_categories=103
+categories_with_single_letter_token=7 glove_contains_word_s=1
+--- κατηγορίες χωρίς διάνυσμα (όλες), cat | businesses
+Endodontists | 706
+Gastropubs | 513
+Periodontists | 464
+Signmaking | 204
+Creperies | 165
+Paddleboarding | 98
+Donairs | 85
+Macarons | 53
+Estheticians | 48
+Prosthodontists | 41
+& Probates | 38
+Eatertainment | 28
+Poutineries | 26
+Cideries | 25
+Halotherapy | 23
+Colonics | 20
+Ziplining | 12
+Immunodermatologists | 5
+Meaderies | 5
+Neurotologists | 5
+Phlebologists | 4
+Proctologists | 4
+Flyboarding | 3
+Neuropathologists | 3
+Otologists | 2
+Donburi | 1
+Hepatologists | 1
+Lahmacun | 1
+Makerspaces | 1
+Mohels | 1
+Parklets | 1
+Pickleball | 1

@@ -1,0 +1,53 @@
+== Physical Plan ==
+TakeOrderedAndProject (9)
++- * Project (8)
+   +- CartesianProduct Inner (7)
+      :- * Filter (3)
+      :  +- * ColumnarToRow (2)
+      :     +- Scan parquet  (1)
+      +- * Filter (6)
+         +- * ColumnarToRow (5)
+            +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [2]: [word#0, vec#1]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+PushedFilters: [IsNotNull(word), EqualTo(word,pizza)]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [2]: [word#0, vec#1]
+
+(3) Filter [codegen id : 1]
+Input [2]: [word#0, vec#1]
+Condition : (isnotnull(word#0) AND (word#0 = pizza))
+
+(4) Scan parquet 
+Output [2]: [word#19, vec#20]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+PushedFilters: [IsNotNull(word)]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(5) ColumnarToRow [codegen id : 2]
+Input [2]: [word#19, vec#20]
+
+(6) Filter [codegen id : 2]
+Input [2]: [word#19, vec#20]
+Condition : isnotnull(word#19)
+
+(7) CartesianProduct
+Join type: Inner
+Join condition: NOT (word#19 = word#0)
+
+(8) Project [codegen id : 3]
+Output [3]: [word#0, word#19 AS neighbor#17, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)) AS sim#18]
+Input [4]: [word#0, vec#1, word#19, vec#20]
+
+(9) TakeOrderedAndProject
+Input [3]: [word#0, neighbor#17, sim#18]
+Arguments: 10, [sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST], [word#0, neighbor#17, sim#18]
+
+

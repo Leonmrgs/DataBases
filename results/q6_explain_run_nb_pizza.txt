@@ -1,0 +1,213 @@
+== Physical Plan ==
+AdaptiveSparkPlan (38)
++- == Final Plan ==
+   ResultQueryStage (23)
+   +- * Sort (22)
+      +- AQEShuffleRead (21), coalesced
+         +- ShuffleQueryStage (20), Statistics(sizeInBytes=488.0 B, rowCount=10)
+            +- Exchange (19)
+               +- * Project (18)
+                  +- * Filter (17)
+                     +- * Generate (16)
+                        +- * Filter (15)
+                           +- SortAggregate (14)
+                              +- * Sort (13)
+                                 +- AQEShuffleRead (12), coalesced
+                                    +- ShuffleQueryStage (11), Statistics(sizeInBytes=34.0 KiB, rowCount=6)
+                                       +- Exchange (10)
+                                          +- SortAggregate (9)
+                                             +- * Sort (8)
+                                                +- CartesianProduct Inner (7)
+                                                   :- * Project (4)
+                                                   :  +- * Filter (3)
+                                                   :     +- * ColumnarToRow (2)
+                                                   :        +- Scan parquet  (1)
+                                                   +- * ColumnarToRow (6)
+                                                      +- Scan parquet  (5)
++- == Initial Plan ==
+   Sort (37)
+   +- Exchange (36)
+      +- Project (35)
+         +- Filter (34)
+            +- Generate (33)
+               +- Filter (32)
+                  +- SortAggregate (31)
+                     +- Sort (30)
+                        +- Exchange (29)
+                           +- SortAggregate (28)
+                              +- Sort (27)
+                                 +- CartesianProduct Inner (26)
+                                    :- Project (25)
+                                    :  +- Filter (24)
+                                    :     +- Scan parquet  (1)
+                                    +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [2]: [word#0, vec#1]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+PushedFilters: [IsNotNull(word), EqualTo(word,pizza)]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [2]: [word#0, vec#1]
+
+(3) Filter [codegen id : 1]
+Input [2]: [word#0, vec#1]
+Condition : (isnotnull(word#0) AND (word#0 = pizza))
+
+(4) Project [codegen id : 1]
+Output [3]: [word#0, vec#1, uuid(Some(8239571705072906067)) AS __qid#21]
+Input [2]: [word#0, vec#1]
+
+(5) Scan parquet 
+Output [2]: [word#19, vec#20]
+Batched: true
+Location: InMemoryFileIndex [file:/home/leon/advdb/parquet/glove]
+ReadSchema: struct<word:string,vec:array<float>>
+
+(6) ColumnarToRow [codegen id : 2]
+Input [2]: [word#19, vec#20]
+
+(7) CartesianProduct
+Join type: Inner
+Join condition: None
+
+(8) Sort [codegen id : 3]
+Input [5]: [word#0, vec#1, __qid#21, word#19, vec#20]
+Arguments: [__qid#21 ASC NULLS FIRST], false, 0
+
+(9) SortAggregate
+Input [5]: [word#0, vec#1, __qid#21, word#19, vec#20]
+Keys [1]: [__qid#21]
+Functions [3]: [partial_first(word#0, false), partial_first(vec#1, false), partial_max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)]
+Aggregate Attributes [7]: [first#26, valueSet#27, first#28, valueSet#29, values#30, orderings#31, heapIndices#32]
+Results [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+
+(10) Exchange
+Input [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Arguments: hashpartitioning(__qid#21, 200), ENSURE_REQUIREMENTS, [plan_id=110]
+
+(11) ShuffleQueryStage
+Output [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Arguments: 0
+
+(12) AQEShuffleRead
+Input [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Arguments: coalesced
+
+(13) Sort [codegen id : 4]
+Input [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Arguments: [__qid#21 ASC NULLS FIRST], false, 0
+
+(14) SortAggregate
+Input [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Keys [1]: [__qid#21]
+Functions [3]: [first(word#0, false), first(vec#1, false), max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)]
+Aggregate Attributes [3]: [first(word#0)()#24, first(vec#1)()#25, max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)#22]
+Results [3]: [first(word#0)()#24 AS word#0, first(vec#1)()#25 AS vec#1, max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)#22 AS __nearest_matches__#23]
+
+(15) Filter [codegen id : 5]
+Input [3]: [word#0, vec#1, __nearest_matches__#23]
+Condition : ((size(__nearest_matches__#23, false) > 0) AND isnotnull(__nearest_matches__#23))
+
+(16) Generate [codegen id : 5]
+Input [3]: [word#0, vec#1, __nearest_matches__#23]
+Arguments: inline(__nearest_matches__#23), [word#0, vec#1], false, [word#19, vec#20]
+
+(17) Filter [codegen id : 5]
+Input [4]: [word#0, vec#1, word#19, vec#20]
+Condition : (isnotnull(word#19) AND NOT (word#19 = word#0))
+
+(18) Project [codegen id : 5]
+Output [3]: [word#0, word#19 AS neighbor#17, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)) AS sim#18]
+Input [4]: [word#0, vec#1, word#19, vec#20]
+
+(19) Exchange
+Input [3]: [word#0, neighbor#17, sim#18]
+Arguments: rangepartitioning(sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=189]
+
+(20) ShuffleQueryStage
+Output [3]: [word#0, neighbor#17, sim#18]
+Arguments: 1
+
+(21) AQEShuffleRead
+Input [3]: [word#0, neighbor#17, sim#18]
+Arguments: coalesced
+
+(22) Sort [codegen id : 6]
+Input [3]: [word#0, neighbor#17, sim#18]
+Arguments: [sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST], true, 0
+
+(23) ResultQueryStage
+Output [3]: [word#0, neighbor#17, sim#18]
+Arguments: 2
+
+(24) Filter
+Input [2]: [word#0, vec#1]
+Condition : (isnotnull(word#0) AND (word#0 = pizza))
+
+(25) Project
+Output [3]: [word#0, vec#1, uuid(Some(8239571705072906067)) AS __qid#21]
+Input [2]: [word#0, vec#1]
+
+(26) CartesianProduct
+Join type: Inner
+Join condition: None
+
+(27) Sort
+Input [5]: [word#0, vec#1, __qid#21, word#19, vec#20]
+Arguments: [__qid#21 ASC NULLS FIRST], false, 0
+
+(28) SortAggregate
+Input [5]: [word#0, vec#1, __qid#21, word#19, vec#20]
+Keys [1]: [__qid#21]
+Functions [3]: [partial_first(word#0, false), partial_first(vec#1, false), partial_max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)]
+Aggregate Attributes [7]: [first#26, valueSet#27, first#28, valueSet#29, values#30, orderings#31, heapIndices#32]
+Results [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+
+(29) Exchange
+Input [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Arguments: hashpartitioning(__qid#21, 200), ENSURE_REQUIREMENTS, [plan_id=52]
+
+(30) Sort
+Input [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Arguments: [__qid#21 ASC NULLS FIRST], false, 0
+
+(31) SortAggregate
+Input [8]: [__qid#21, first#33, valueSet#34, first#35, valueSet#36, values#37, orderings#38, heapIndices#39]
+Keys [1]: [__qid#21]
+Functions [3]: [first(word#0, false), first(vec#1, false), max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)]
+Aggregate Attributes [3]: [first(word#0)()#24, first(vec#1)()#25, max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)#22]
+Results [3]: [first(word#0)()#24 AS word#0, first(vec#1)()#25 AS vec#1, max_by(named_struct(word, word#19, vec, vec#20), static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)), 11, false, 0, 0)#22 AS __nearest_matches__#23]
+
+(32) Filter
+Input [3]: [word#0, vec#1, __nearest_matches__#23]
+Condition : ((size(__nearest_matches__#23, false) > 0) AND isnotnull(__nearest_matches__#23))
+
+(33) Generate
+Input [3]: [word#0, vec#1, __nearest_matches__#23]
+Arguments: inline(__nearest_matches__#23), [word#0, vec#1], false, [word#19, vec#20]
+
+(34) Filter
+Input [4]: [word#0, vec#1, word#19, vec#20]
+Condition : (isnotnull(word#19) AND NOT (word#19 = word#0))
+
+(35) Project
+Output [3]: [word#0, word#19 AS neighbor#17, static_invoke(VectorFunctionImplUtils.vectorCosineSimilarity(vec#1, vec#20, vector_cosine_similarity)) AS sim#18]
+Input [4]: [word#0, vec#1, word#19, vec#20]
+
+(36) Exchange
+Input [3]: [word#0, neighbor#17, sim#18]
+Arguments: rangepartitioning(sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=60]
+
+(37) Sort
+Input [3]: [word#0, neighbor#17, sim#18]
+Arguments: [sim#18 DESC NULLS LAST, neighbor#17 ASC NULLS FIRST], true, 0
+
+(38) AdaptiveSparkPlan
+Output [3]: [word#0, neighbor#17, sim#18]
+Arguments: isFinalPlan=true
+
+

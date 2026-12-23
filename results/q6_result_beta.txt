@@ -1,0 +1,26 @@
+word | rank | category | businesses | similarity
+pizza | 1 | Pizza | 7093 | 1.0000
+pizza | 2 | Chicken Shop | 808 | 0.7295
+pizza | 3 | Sandwiches | 8366 | 0.7222
+pizza | 4 | Patisserie/Cake Shop | 117 | 0.7198
+pizza | 5 | Pasta Shops | 193 | 0.7061
+sushi | 1 | Sushi Bars | 1717 | 0.8190
+sushi | 2 | Seafood | 3539 | 0.6692
+sushi | 3 | Conveyor Belt Sushi | 1 | 0.6249
+sushi | 4 | Sandwiches | 8366 | 0.6085
+sushi | 5 | Diners | 1494 | 0.6014
+coffee | 1 | Coffee Roasteries | 278 | 1.0000
+coffee | 2 | Coffee & Tea | 6703 | 0.9413
+coffee | 3 | Coffee & Tea Supplies | 5 | 0.8930
+coffee | 4 | Beer | 2413 | 0.7253
+coffee | 5 | Wine Bars | 1192 | 0.7197
+vegan | 1 | Vegan | 856 | 1.0000
+vegan | 2 | Vegetarian | 1158 | 0.8163
+vegan | 3 | Halal | 362 | 0.5197
+vegan | 4 | Kosher | 73 | 0.4869
+vegan | 5 | Pet Hospice | 37 | 0.4593
+museum | 1 | Art Museums | 47 | 0.8348
+museum | 2 | Art Galleries | 786 | 0.7901
+museum | 3 | Art Tours | 18 | 0.7706
+museum | 4 | Art Restoration | 10 | 0.7637
+museum | 5 | Art Installation | 2 | 0.7444
